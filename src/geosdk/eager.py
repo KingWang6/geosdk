@@ -22,7 +22,7 @@ from pydantic import ValidationError
 
 from .catalog import file_sha256
 from .errors import GeoError
-from .functional_spec import function_name, function_signature, functional_api_description
+from .functional_spec import function_name, function_signature
 from .registry import OPERATIONS_BY_NAME, operation_for_name
 from .runtime import Executor, describe_raster, describe_vector
 from .values import RasterValue
@@ -65,7 +65,7 @@ class FunctionalGIS:
         if len(function_names) != len(set(function_names)):
             raise RuntimeError("Operation aliases must map to unique Python function names.")
         self._functions = {
-            _function_name(name): self._make_function(name, spec)
+            function_name(name): self._make_function(name, spec)
             for name, spec in OPERATIONS_BY_NAME.items()
         }
         self._functions["normalized_difference"] = self.normalized_difference
