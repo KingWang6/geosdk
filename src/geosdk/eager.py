@@ -178,6 +178,9 @@ class FunctionalGIS:
         self._operation_count = 0
         self._trace: list[dict[str, Any]] = []
         self._started = time.perf_counter()
+        function_names = [_function_name(name) for name in OPERATIONS_BY_NAME]
+        if len(function_names) != len(set(function_names)):
+            raise RuntimeError("Operation aliases must map to unique Python function names.")
         self._functions = {
             _function_name(name): self._make_function(name, spec)
             for name, spec in OPERATIONS_BY_NAME.items()
