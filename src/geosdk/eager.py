@@ -27,7 +27,29 @@ from .sdk import Expression, GeoProgram, RasterExpr, TableExpr, VectorExpr
 from .values import RasterValue
 
 _OUTPUT_SUFFIX = {"Raster": ".tif", "Vector": ".gpkg", "Table": ".json"}
-_OUTPUT_EXPRESSION = {"Raster": RasterExpr, "Vector": VectorExpr, "Table": TableExpr}
+class _EagerExpressionMixin:
+    @property
+    def type(self):
+        return self.program._types[self.node_id]
+
+
+class EagerRasterExpr(_EagerExpressionMixin, RasterExpr):
+    pass
+
+
+class EagerVectorExpr(_EagerExpressionMixin, VectorExpr):
+    pass
+
+
+class EagerTableExpr(_EagerExpressionMixin, TableExpr):
+    pass
+
+
+_OUTPUT_EXPRESSION = {
+    "Raster": EagerRasterExpr,
+    "Vector": EagerVectorExpr,
+    "Table": EagerTableExpr,
+}
 
 
 class EagerGeoProgram(GeoProgram):
@@ -44,6 +66,7 @@ class EagerGeoProgram(GeoProgram):
         self.catalog = catalog
         self._executor = Executor(catalog, max_cells=max_cells)
         self._values: dict[str, Any] = {}
+        self._types: dict[str, str] = {}
         self._trace: list[dict[str, Any]] = []
         self._started = time.perf_counter()
         self._max_operations = max_operations
@@ -155,9 +178,9 @@ class EagerGeoProgram(GeoProgram):
                 reason=str(exc),
             ) from exc
 
-        # Expression.type only needs the output type. No dependency edges or graph
-        # nodes are retained in eager mode.
-        self._nodes[operation_id] = SimpleNamespace(output_type=operation.output)
+        # The handle stores only a type tag and a materialized value. No graph
+        # node, dependency edge, or deferred expression is retained.
+        self._types[operation_id] = operation.output
         self._values[operation_id] = value
         self._trace.append(
             {
