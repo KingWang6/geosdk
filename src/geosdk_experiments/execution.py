@@ -54,6 +54,15 @@ class LocalExecutor:
         (work / "tmp").mkdir()
         if arm == "python":
             args = [self.python, "-I", str(request / "program.py")]
+        elif arm == "eager":
+            args = [
+                self.python,
+                "-I",
+                str(controller / "eager_worker.py"),
+                str(request),
+                str(output),
+                str(controller / "sdk"),
+            ]
         elif arm == "sdk":
             args = [
                 self.python,
@@ -244,6 +253,10 @@ class DockerExecutor:
             args += self._mount(controller / "sdk", "/sdk")
             args += self._mount(controller / "sdk_worker.py", "/runner/sdk_worker.py")
             entry = "/runner/sdk_worker.py"
+        elif arm == "eager":
+            args += self._mount(controller / "sdk", "/sdk")
+            args += self._mount(controller / "eager_worker.py", "/runner/eager_worker.py")
+            entry = "/runner/eager_worker.py"
         elif arm == "python":
             entry = "/request/program.py"
         else:
