@@ -122,7 +122,9 @@ def test_functional_api_checks_input_types_and_parameter_contracts(tmp_path):
 
 def test_functional_api_description_uses_function_signatures():
     description = functional_api_description()
-    names = {item["function"] for item in description["functions"]}
+    listed_names = [item["function"] for item in description["functions"]]
+    names = set(listed_names)
+    assert len(listed_names) == len(names)
     assert "read_raster" in names
     assert "select_bands" in names
     assert "zonal_statistics" in names
