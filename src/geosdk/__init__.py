@@ -1,9 +1,24 @@
-"""构图核心不导入 GIS 执行库，也不执行生成的源代码。"""
+"""Graph-building core; GIS execution dependencies are loaded only when requested."""
 
 from .errors import GeoError
-from .eager import EagerGeoProgram
 from .models import Graph
 from .sdk import GeoProgram, RasterExpr, TableExpr, VectorExpr
 
 __version__ = "0.1.0"
-__all__ = ["GeoError", "EagerGeoProgram", "GeoProgram", "Graph", "RasterExpr", "VectorExpr", "TableExpr"]
+__all__ = [
+    "GeoError",
+    "EagerGeoProgram",
+    "GeoProgram",
+    "Graph",
+    "RasterExpr",
+    "VectorExpr",
+    "TableExpr",
+]
+
+
+def __getattr__(name):
+    if name == "EagerGeoProgram":
+        from .eager import EagerGeoProgram
+
+        return EagerGeoProgram
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
