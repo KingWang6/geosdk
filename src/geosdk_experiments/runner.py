@@ -20,6 +20,7 @@ from pydantic import Field, model_validator
 import geosdk
 from geosdk.catalog import Catalog, file_sha256
 from geosdk.errors import GeoError
+from geosdk.eager import functional_api_description
 from geosdk.language import compile_source, language_description
 from geosdk.llm import extract_program
 from geosdk.models import Contract
@@ -128,17 +129,20 @@ def messages_for(bundle_root, task, arm, execution_backend="local"):
     shared = "Shared task context:\n" + json.dumps(common, ensure_ascii=False, sort_keys=True)
     if arm == "eager":
         instruction = (
-            "Return only a complete ordinary Python script using the predefined geo object, "
-            "which is an EagerGeoProgram backed by the supplied registered resource catalog. "
-            "Use the same documented high-level GIS methods and operation semantics as the "
-            "declarative GeoSDK, but ordinary Python syntax, functions, loops and assignments "
-            "are allowed. Operations execute immediately when called; do not import geosdk, "
-            "access arbitrary files, use network, or construct a graph. Load resources only by "
-            "their registered IDs through geo.raster(id) and geo.vector(id). Assign the final "
-            "expression or named output dictionary to result. The trusted worker writes result "
-            "to the standard output target; do not write output files yourself. "
-            "Available operation methods and signatures follow the shared GeoSDK language specification:\n"
-            + json.dumps(language_description(), ensure_ascii=False)
+            "Return only a complete ordinary Python script using the predefined GIS functions "
+            "listed below. These are ordinary function calls over actual, materialized data "
+            "objects; each function performs its operation immediately and returns a RasterValue, "
+            "GeoDataFrame or DataFrame. Use read_raster(resource_id) and read_vector(resource_id) "
+            "to load registered inputs. Then pass returned data objects explicitly to functions, "
+            "for example: image = select_bands(image, names=['B8', 'B4']); "
+            "zones = read_vector('D2'); result = zonal_statistics(image, zones, "
+            "band='NDVI', statistics=['count', 'mean']). Use ordinary Python variables, "
+            "functions, loops and conditionals where helpful. Do not use chained object methods, "
+            "GeoSDK expressions, geo.raster/geo.vector, imports, arbitrary file access or network. "
+            "For multiple outputs use outputs(names, values). Assign the final data object or "
+            "named output dictionary to result. The trusted worker writes the result to the "
+            "standard output target. Available functions and operation semantics:\n"
+            + json.dumps(functional_api_description(), ensure_ascii=False)
         )
     elif arm == "sdk":
         instruction = (
