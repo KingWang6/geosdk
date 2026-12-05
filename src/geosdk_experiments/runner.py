@@ -69,7 +69,7 @@ class ExperimentConfig(Contract):
     image: str = "geosdk-experiment:1"
     memory: str = Field(default="2g", pattern=r"^[1-9][0-9]*[mg]$")
     cpus: float = Field(default=2.0, gt=0)
-    arms: list[Literal["python", "sdk"]] = Field(
+    arms: list[Literal["python", "eager", "sdk"]] = Field(
         default_factory=lambda: ["python", "sdk"], min_length=1
     )
 
@@ -126,7 +126,19 @@ def messages_for(bundle_root, task, arm, execution_backend="local"):
     }
     # Identical task, input metadata/paths, semantics and output target for both arms.
     shared = "Shared task context:\n" + json.dumps(common, ensure_ascii=False, sort_keys=True)
-    if arm == "sdk":
+    if arm == "eager":
+        instruction = (
+            "Return only a complete ordinary Python script using the predefined geo object, "
+            "which is an EagerGeoProgram backed by the supplied registered resource catalog. "
+            "Use the same documented high-level GIS methods and operation semantics as the "
+            "declarative GeoSDK, but ordinary Python syntax, functions, loops and assignments "
+            "are allowed. Operations execute immediately when called; do not import geosdk, "
+            "access arbitrary files, use network, or construct a graph. Load resources only by "
+            "their registered IDs through geo.raster(id) and geo.vector(id). Assign the final "
+            "expression or named output dictionary to result. The trusted worker writes result "
+            "to the standard output target; do not write output files yourself."
+        )
+    elif arm == "sdk":
         instruction = (
             "Return only a restricted GeoSDK program. Predefined geo builds a lazy graph. Use documented SDK methods and registered resource IDs; assign final expression to result. Ordinary variables may be reassigned; geo is reserved. No imports, control flow, Python operators, callbacks or file access. The executor writes result to the shared output target.\nLanguage:\n"
             + json.dumps(read_json(Path(bundle_root) / "language.json"), ensure_ascii=False)
@@ -175,6 +187,7 @@ def create_plan(bundle, output, config):
         encoding="utf-8",
     )
     shutil.copyfile(Path(__file__).with_name("worker.py"), controller / "sdk_worker.py")
+    shutil.copyfile(Path(__file__).with_name("eager_worker.py"), controller / "eager_worker.py")
     episodes = []
     rng = random.Random(config.order_seed)
     for repeat in range(1, config.repetitions + 1):
@@ -378,6 +391,15 @@ def run_episode(root, plan, document, config, item, client, key, executor):
                     (request / "graph.json").write_text(
                         graph.model_dump_json(indent=2), encoding="utf-8"
                     )
+                    scoped = read_json(public / "catalog.json")
+                    for r in scoped["resources"]:
+                        r["path"] = (
+                            str(attempt / "inputs" / Path(r["path"]).name)
+                            if config.execution_backend == "local"
+                            else "/inputs/" + Path(r["path"]).name
+                        )
+                    write_json(request / "catalog.json", scoped)
+                elif item["arm"] == "eager":
                     scoped = read_json(public / "catalog.json")
                     for r in scoped["resources"]:
                         r["path"] = (
