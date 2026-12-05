@@ -1,20 +1,23 @@
-# Eager Python baseline
+# Function-oriented eager Python baseline
 
 ## Purpose
 
-`EagerGeoProgram` is an immediate-execution high-level Python interface for the controlled comparison with the declarative GeoSDK arm.
+The eager Python arm exposes ordinary Python functions that operate on materialized geospatial data objects. It deliberately does not reuse the declarative GeoSDK expression syntax.
 
-It reuses the same operation registry, parameter models, and GIS operation implementations as the declarative SDK. Each operation is evaluated when called and returns a lightweight typed handle to its materialized result. It does not parse generated source with the restricted GeoSDK AST interpreter, construct a computational graph, or perform global graph validation.
+The functions share the GeoSDK operation registry, parameter schemas, resource catalog, and GIS execution kernels. Each function executes immediately and returns an actual `RasterValue`, `GeoDataFrame`, or `DataFrame`. No expression objects or computational graph are constructed.
 
-## Minimal use
+## Example
+
+The trusted worker injects the listed functions into the generated program's global namespace. The model writes ordinary Python code:
 
 ```python
-# The trusted experiment worker provides `geo` as an EagerGeoProgram.
-image = geo.raster("image_resource")
-zones = geo.vector("zones_resource")
+image = read_raster("D1")
+zones = read_vector("D2")
 
-ndvi = image.normalized_difference("B8", "B4", name="NDVI")
-result = geo.zonal_statistics(
+selected = select_bands(image, names=["B8", "B4"])
+ndvi = normalized_difference(selected, "B8", "B4", name="NDVI")
+
+result = zonal_statistics(
     ndvi,
     zones,
     band="NDVI",
@@ -23,38 +26,51 @@ result = geo.zonal_statistics(
 )
 ```
 
+Here, `image`, `selected`, and `ndvi` are materialized raster values; `zones` and `result` are GeoPandas data frames. Functions accept data objects explicitly rather than being chained as methods on GeoSDK expression objects.
 
-The experiment worker writes the final `result` to the same output contract used by the Python and declarative SDK arms. For multiple outputs, use `geo.outputs(names, values)`.
+## Function API
+
+The experiment prompt includes the complete function list, signatures, input data types, and operation summaries generated from the shared operation registry. Common aliases include:
+
+- `read_raster`, `read_vector`;
+- `select_bands`, `rename_bands`;
+- `add_rasters`, `subtract_rasters`, `multiply_rasters`, `divide_rasters`;
+- `clip_raster`, `reclassify_raster`, `derive_terrain`;
+- `select_fields`, `reproject_vector`, `buffer_vector`;
+- `zonal_statistics`, `zonal_statistics_centers`;
+- `normalized_difference`, `outputs`.
+
+Other registered operations are exposed as function names derived from their operation identifiers.
 
 ## What is shared and what differs
 
-Shared between eager and declarative modes:
+Shared between eager Python and declarative GeoSDK:
 
-- registered GIS operation names and parameter schemas;
-- per-operation input/output data types;
-- raster, vector, and table operation kernels;
-- resource catalog, resource fingerprint checks, and raster cell limits;
-- output serialization formats and benchmark output contracts.
+- registered GIS operations and parameter schemas;
+- raster, vector, and table processing kernels;
+- resource catalog and resource fingerprint checks;
+- operation semantics and output serialization contracts.
 
-Specific to declarative mode:
+Specific to the eager Python arm:
+
+- ordinary Python function-call syntax;
+- materialized data objects passed explicitly between functions;
+- immediate operation execution;
+- per-operation input-type and parameter-contract checks.
+
+Specific to the declarative GeoSDK arm:
 
 - restricted AST interpretation;
 - lazy expression construction;
 - computational graph construction and pruning;
 - global graph validation and graph execution.
 
-The eager mode retains per-operation parameter and input-type checks because these are part of the public operation contract. It does not claim to be an unconstrained raw Python baseline; it is the high-level Python-wrapper baseline requested for the reviewer comparison.
+The eager Python arm is therefore a high-level functional wrapper baseline, not a raw Python baseline and not an unconstrained GIS execution environment.
 
-## Experiment configuration
+## Experimental interpretation
 
-The experiment runner accepts three arms:
+The direct Python versus eager Python comparison examines the effect of providing high-level GIS operation wrappers rather than requiring the model to implement more processing details using general-purpose libraries.
 
-- `python`: direct Python GIS implementation using general-purpose GIS libraries;
-- `eager`: ordinary Python syntax using the high-level eager GeoSDK operations;
-- `sdk`: restricted declarative GeoSDK program compiled to a graph and validated before execution.
+The eager Python versus declarative GeoSDK comparison examines the additional effect of declarative expression construction, graph representation, global validation, and graph-based execution when the underlying GIS operations are shared.
 
-Use the same task bundle, model configuration, input resources, and output contracts across the three arms. Record the exact source commit and environment for every run.
-
-## Scope and limitation
-
-This baseline isolates the additional effect of the declarative execution pipeline relative to a high-level Python interface, but it does not isolate graph validation from all other declarative components. Differences between the eager and declarative arms include expression language restrictions, graph construction, execution scheduling, and global validation. Do not attribute the entire eager-to-declarative difference to validation alone.
+The second comparison does not isolate graph validation alone. Differences must be interpreted as the combined effect of the declarative execution pipeline.
