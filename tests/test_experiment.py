@@ -172,7 +172,7 @@ def test_sdk_worker_runs_from_frozen_core_and_experiment_packages(bundle, tmp_pa
     plan, document, config = load_plan(folder)
     item = next(item for item in plan["episodes"] if item["task_id"] == "R01")
     with httpx.Client(
-        transport=httpx.MockTransport(lambda request: response('result = read_raster("demo:image")'))
+        transport=httpx.MockTransport(lambda request: response('result = geo.raster("demo:image")'))
     ) as client:
         report = run_episode(
             folder, plan, document, config, item, client, "fixture-key", LocalExecutor()
