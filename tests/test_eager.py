@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 
 from geosdk import EagerGeoProgram, GeoProgram
+from geosdk.catalog import Catalog
 from geosdk.demo import create_demo
 from geosdk.runtime import Executor
-from geosdk.catalog import Catalog
 
 
 def test_eager_ndvi_zonal_matches_declarative_runtime(tmp_path):
