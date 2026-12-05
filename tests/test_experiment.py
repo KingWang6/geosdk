@@ -535,3 +535,52 @@ def test_online_thinking_budget_is_recorded_and_sent(tmp_path):
     assert read_json(tmp_path / "request.json") == seen
     with pytest.raises(ValidationError):
         ExperimentConfig(enable_thinking=False, thinking_budget=1024)
+
+
+def test_eager_worker_runs_from_frozen_core_and_experiment_packages(bundle, tmp_path):
+    folder = tmp_path / "eager-worker-plan"
+    create_plan(bundle, folder, ExperimentConfig(arms=["eager"]))
+    plan, document, config = load_plan(folder)
+    item = next(item for item in plan["episodes"] if item["task_id"] == "R01")
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: response('result = geo.raster("demo:image")')
+        )
+    ) as client:
+        report = run_episode(
+            folder, plan, document, config, item, client, "fixture-key", LocalExecutor()
+        )
+    assert report["final_attempt"]["execution_success"], report["final_attempt"]
+    assert report["final_attempt"]["graph_success"] is None
+
+
+def test_eager_and_sdk_receive_same_task_and_resource_context(bundle, tmp_path):
+    from geosdk_experiments.runner import messages_for
+
+    task = verify_bundle(bundle)["tasks"][0]
+    eager = messages_for(bundle, task, "eager")
+    sdk = messages_for(bundle, task, "sdk")
+    assert eager[1] == sdk[1]
+    eager_shared = eager[0]["content"].split("Shared task context:\n")[1]
+    sdk_shared = sdk[0]["content"].split("Shared task context:\n")[1]
+    assert eager_shared == sdk_shared
+    assert "EagerGeoProgram" in eager[0]["content"]
+    assert "immediately" in eager[0]["content"]
+    assert "lazy graph" in sdk[0]["content"]
+
+
+def test_docker_eager_arm_mounts_frozen_sdk_and_worker(tmp_path):
+    executor = DockerExecutor()
+    executor.image_id = "sha256:test"
+    args = executor.command(
+        "eager",
+        tmp_path / "request",
+        tmp_path / "public/inputs",
+        tmp_path / "outputs",
+        tmp_path / "controller",
+        "eager-test",
+    )
+    text = " ".join(args)
+    assert "target=/sdk" in text
+    assert "target=/runner/eager_worker.py" in text
+    assert "--network none" in text and "--read-only" in text
