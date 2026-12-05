@@ -19,7 +19,7 @@ from pydantic import Field, model_validator
 
 import geosdk
 from geosdk.catalog import Catalog, file_sha256
-from geosdk.eager import functional_api_description
+from geosdk.functional_spec import functional_api_description
 from geosdk.errors import GeoError
 from geosdk.language import compile_source, language_description
 from geosdk.llm import extract_program
