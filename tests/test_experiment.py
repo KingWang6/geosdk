@@ -584,3 +584,25 @@ def test_docker_eager_arm_mounts_frozen_sdk_and_worker(tmp_path):
     assert "target=/sdk" in text
     assert "target=/runner/eager_worker.py" in text
     assert "--network none" in text and "--read-only" in text
+
+
+def test_eager_arm_is_available_in_config_and_cli():
+    from geosdk.cli import parser
+
+    config = ExperimentConfig(arms=["python", "eager", "sdk"])
+    assert config.arms == ["python", "eager", "sdk"]
+    args = parser().parse_args(
+        [
+            "experiment",
+            "plan",
+            "--bundle",
+            "bundle",
+            "--output",
+            "plan",
+            "--arms",
+            "python",
+            "eager",
+            "sdk",
+        ]
+    )
+    assert args.arms == ["python", "eager", "sdk"]
