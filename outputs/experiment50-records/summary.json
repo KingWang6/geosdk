@@ -1,0 +1,82 @@
+{
+  "tasks": 50,
+  "models": [
+    "qwen",
+    "deepseek",
+    "kimi"
+  ],
+  "episodes": 300,
+  "pairs": 150,
+  "correct": {
+    "python": 102,
+    "sdk": 138
+  },
+  "delivery_count": 278,
+  "python_executed_wrong": 32,
+  "per_model": {
+    "qwen": {
+      "python": {
+        "correct": 31,
+        "total": 50,
+        "stages": {
+          "analytical_result": 11,
+          "correct": 31,
+          "execution": 8
+        }
+      },
+      "sdk": {
+        "correct": 47,
+        "total": 50,
+        "stages": {
+          "analytical_result": 2,
+          "correct": 47,
+          "sdk_compile": 1
+        }
+      }
+    },
+    "deepseek": {
+      "python": {
+        "correct": 36,
+        "total": 50,
+        "stages": {
+          "analytical_result": 10,
+          "correct": 36,
+          "delivery": 1,
+          "execution": 3
+        }
+      },
+      "sdk": {
+        "correct": 46,
+        "total": 50,
+        "stages": {
+          "analytical_result": 3,
+          "correct": 46,
+          "execution": 1
+        }
+      }
+    },
+    "kimi": {
+      "python": {
+        "correct": 35,
+        "total": 50,
+        "stages": {
+          "analytical_result": 9,
+          "correct": 35,
+          "delivery": 1,
+          "execution": 5
+        }
+      },
+      "sdk": {
+        "correct": 45,
+        "total": 50,
+        "stages": {
+          "analytical_result": 3,
+          "correct": 45,
+          "execution": 1,
+          "sdk_compile": 1
+        }
+      }
+    }
+  },
+  "scope": "Retrospective three-model analysis; Kimi added after initial evaluation. GLM is retained in the historical archive."
+}

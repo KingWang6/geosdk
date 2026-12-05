@@ -1,0 +1,30 @@
+{
+  "schema": "geosdk.geometry-reevaluation-policy/1",
+  "id": "fixed_precision_boundary_band_v2",
+  "recorded_utc": "2026-11-05T09:38:26.752445+00:00",
+  "user_authorized": true,
+  "trigger": "A vector task produced valid polygons that differ by area 2.528e-8 but boundary Hausdorff 118.35 due to sub-tolerance slivers; at precision 1e-8 both are topologically equal.",
+  "scope": "Every produced vector artifact in both arms; original raw records remain unchanged.",
+  "distance_tolerance": "Use unchanged public geometry_distance_atol (default 1e-7 input coordinate units).",
+  "area_limit_formula": "geometry_area_atol + geometry_distance_atol * (actual_geometry.length + reference_geometry.length) + 2*pi*geometry_distance_atol**2",
+  "interpretation": "Allow area swept by boundary displacement at the already published coordinate-distance tolerance; no relative relaxation of coordinate accuracy.",
+  "unchanged_checks": [
+    "schema",
+    "row_count",
+    "unique_keys",
+    "all_attributes",
+    "numeric_tolerances",
+    "CRS",
+    "validity",
+    "empty_geometry_membership",
+    "raster_grids_values_masks_bands",
+    "table_values",
+    "delivery_contract",
+    "Hausdorff_distance_limit_after_declared_precision_normalization",
+    "original_geometry_validity_and_emptiness"
+  ],
+  "execution": "Offline after all generations; no model request or program rerun.",
+  "reporting": "Retain raw and fixed-precision scores; disclose the correction and its timing.",
+  "precision_formula": "geometry_distance_atol / 10 (1e-8 for these tasks)",
+  "normalization": "In-memory valid actual and reference geometries only; apply uniformly to every vector artifact in both arms, without editing geometry files, scalar attributes or reference files."
+}

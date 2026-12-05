@@ -1,0 +1,16 @@
+{
+  "schema": "geosdk.prospective-scoring/1",
+  "created": "2026-11-08",
+  "state": "predeclared",
+  "primary_metric": "First generation analytical result correct under the common fixed-precision geometry policy; no repair.",
+  "base_experiment_evaluator": "generic-artifact/1 raw score retained for auditing",
+  "final_evaluator": "scripts/reevaluate_formal_fixed_precision.py:compare_corrected",
+  "geometry_policy": "fixed_precision_boundary_band_v2",
+  "geometry_policy_source": "protocol/geometry_reevaluation_policy_v2.json",
+  "application": "Apply to every delivered artifact in both arms and every model, including raw successes; preserve raw stage failures and original scores.",
+  "timing": "Predeclared before model calls; scoring policy disclosed in the protocol.",
+  "output_and_reference_immutable": true,
+  "new_model_calls_at_freeze": 0,
+  "final_evaluator_sha256": "8b73be875d7c37c0c32cc58715568f2e04247d4097127582afb0c1852882e801",
+  "geometry_policy_sha256": "1e17e76344527dcacafe1a5f061069ffdfa98920998a30f62b8e5ed74a00b949"
+}

@@ -1,0 +1,6 @@
+export type Resource = { id:string; type:'Raster'|'Vector'; title:string; revision:string; bounds?:number[]; raster?:{bands:string[];crs:string|null;width:number;height:number;transform:number[]}; vector?:{crs:string|null;geometry_types:string[];fields:string[]} }
+export type GeoError = {code:string;message:string;[key:string]:unknown}
+export type Graph = {nodes:{id:string;operator:string;inputs:Record<string,{ref:string}>;params:Record<string,unknown>;output_type:string}[]; outputs:Record<string,{ref:string}>}
+export type Output = {type:'Raster'|'Vector'|'Table';path:string;metadata:Record<string,unknown>}
+export type Run = {id:string;task:string;status:'generating'|'validating'|'executing'|'completed'|'failed';attempt:number;attempts:{number:number;source:string|null;error:GeoError|null;accepted:boolean}[];source:string|null;graph:Graph|null;graph_sha256:string|null;job_id:string|null;error:GeoError|null;result:{outputs:Record<string,Output>;elapsed_s:number;trace:{node_id:string;operator:string;elapsed_s:number}[]}|null;generation_elapsed_s:number|null}
+export type Preview = {type:'Raster';image:string;extent:number[];range:number[];band:string;crs:string}|{type:'Vector';geojson:object}|{type:'Table';rows:Record<string,unknown>[]}

@@ -1,0 +1,81 @@
+{
+  "schema": "geosdk.pilot-output-contracts/1",
+  "common": {
+    "crs": "EPSG:32650",
+    "delivery": "按共同上下文指定的相对路径输出单文件GeoTIFF或GeoPackage。不得依赖外置掩膜、辅助文件或活动SQLite日志。",
+    "vector_structure": "GeoPackage仅一个空间图层，图层名不限。仅保留required_fields列出的属性字段和几何；不附带原始输入中的其他属性。字段和记录顺序不限。按key_fields核对记录。",
+    "numeric_types": "标记integer的字段必须为整数值；允许不同宽度整数或精确整数的浮点存储。均值、比例及面积为数值。缺失统计用NULL，不填0。",
+    "empty_statistics": "无有效像元时count为0，mean及ratio为NULL。保留题目要求的站点/圈层记录。",
+    "raster_nodata": "栅格必须设置可识别的NoData或内置掩膜。具体NoData数值不限，但有效位置必须正确；不能把缺失像元当作分类0。",
+    "evaluation": "分类码、有效掩膜和计数精确核对；浮点属性atol=1e-8、rtol=1e-9，不对统计值预先舍入；几何对称差面积不超过1e-6平方米且Hausdorff距离不超过1e-7米。符合题目要求的空几何保留。"
+  },
+  "tasks": {
+    "R01": {
+      "type": "Raster",
+      "driver": "GTiff",
+      "crs": "EPSG:32650",
+      "grid_resource": "img_may",
+      "bands": ["ndvi_transition"],
+      "band_description_required": true,
+      "band_count": 1,
+      "value_type": "整数分类码，可使用整数或浮点存储",
+      "valid_codes": [11, 12, 13, 21, 22, 23, 31, 32, 33],
+      "meaning": "10×5月NDVI等级+11月NDVI等级；两期共同有效指数范围之外为NoData。",
+      "grid_rule": "保持img_may的CRS、宽高和仿射网格，不裁成较小范围，不重采样。"
+    },
+    "R03": {
+      "type": "Vector",
+      "driver": "GPKG",
+      "crs": "EPSG:32650",
+      "geometry_types": ["Polygon", "MultiPolygon"],
+      "key_fields": ["source_id"],
+      "required_fields": ["source_id", "n_pair", "may_mean", "nov_mean", "delta_mean", "increase_ratio", "decrease_ratio"],
+      "fields": {
+        "source_id": {"type": "integer", "meaning": "原地铁站输入source_id，不重新编号"},
+        "n_pair": {"type": "integer", "meaning": "站点500米缓冲与AOI交集中，两期NDVI共同有效像元数"},
+        "may_mean": {"type": "number_or_null", "meaning": "同一共同有效像元集合上的5月NDVI均值"},
+        "nov_mean": {"type": "number_or_null", "meaning": "同一共同有效像元集合上的11月NDVI均值"},
+        "delta_mean": {"type": "number_or_null", "meaning": "同一集合上11月减5月的NDVI差值均值"},
+        "increase_ratio": {"type": "number_or_null", "meaning": "差值≥0.2的像元数/n_pair，取值0至1"},
+        "decrease_ratio": {"type": "number_or_null", "meaning": "差值≤−0.2的像元数/n_pair，取值0至1"}
+      },
+      "geometry_meaning": "每个合格站点的500米缓冲与AOI的交集；各站独立保留。"
+    },
+    "R07": {
+      "type": "Vector",
+      "driver": "GPKG",
+      "crs": "EPSG:32650",
+      "geometry_types": ["Polygon", "MultiPolygon"],
+      "key_fields": ["terrain_code"],
+      "required_fields": ["terrain_code", "pixel_count", "area_m2", "mean_slope_deg"],
+      "fields": {
+        "terrain_code": {"type": "integer", "meaning": "10×坡度类+坡向类，编码规则见题目"},
+        "pixel_count": {"type": "integer", "meaning": "该组合类别的有效30米像元数"},
+        "area_m2": {"type": "number", "meaning": "pixel_count×900平方米"},
+        "mean_slope_deg": {"type": "number", "meaning": "该类别中有效像元的平均坡度，单位度"}
+      },
+      "geometry_meaning": "同一terrain_code内部融合为一条记录；仅输出实际出现的非空类别，不预先假定类别数。"
+    },
+    "R12": {
+      "type": "Vector",
+      "driver": "GPKG",
+      "crs": "EPSG:32650",
+      "geometry_types": ["Polygon", "MultiPolygon"],
+      "key_fields": ["source_id", "ring_id"],
+      "required_fields": ["source_id", "ring_id", "inner_m", "outer_m", "n_ndvi10", "delta_ndvi_mean", "n_elev30", "elev_mean", "n_slope30", "slope_mean"],
+      "fields": {
+        "source_id": {"type": "integer", "meaning": "原地铁站输入source_id，不重新编号"},
+        "ring_id": {"type": "integer", "meaning": "1、2、3分别代表0—100、100—300、300—500米圈层"},
+        "inner_m": {"type": "number", "meaning": "对应圈层内半径，分别为0、100、300米"},
+        "outer_m": {"type": "number", "meaning": "对应圈层外半径，分别为100、300、500米"},
+        "n_ndvi10": {"type": "integer", "meaning": "该圈层内两期NDVI共同有效的10米像元数"},
+        "delta_ndvi_mean": {"type": "number_or_null", "meaning": "该共同有效集合上11月减5月的NDVI差值均值"},
+        "n_elev30": {"type": "integer", "meaning": "按DSM自己的30米像元中心选取的有效高程像元数"},
+        "elev_mean": {"type": "number_or_null", "meaning": "对应有效30米高程像元的均值，单位米"},
+        "n_slope30": {"type": "integer", "meaning": "按30米像元中心选取的有效Horn坡度像元数，独立于高程和NDVI计数"},
+        "slope_mean": {"type": "number_or_null", "meaning": "对应有效Horn坡度像元的均值，单位度"}
+      },
+      "geometry_meaning": "每个合格站点保留三条裁剪到AOI的几何圈层，三类统计必须出现在同一条对应记录中。共享像元中心边界归内圈。"
+    }
+  }
+}

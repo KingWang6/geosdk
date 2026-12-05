@@ -1,0 +1,68 @@
+{
+  "schema": "geosdk.formal-protocol/1",
+  "frozen_utc": "2026-11-08T00:00:00+00:00",
+  "state": "frozen_before_model_calls",
+  "target": {
+    "tasks": 50,
+    "models": 3,
+    "arms": 2,
+    "primary_episodes": 300,
+    "paired_model_task_units": 150
+  },
+  "task_data": {
+    "bundle": "bundle/",
+    "bundle_json_sha256": "e05ecf449c1ce5f14a1169594e7c17597cf98432fbf98a0d4c30c3a400efe385",
+    "task_id_mapping": "task_id_mapping.json",
+    "note": "50 unified tasks numbered 01-50; no cohort and no letter prefix."
+  },
+  "models": [
+    {
+      "label": "qwen",
+      "model_id": "qwen3.8-flash-next-iq3_s",
+      "deployment": "local",
+      "base_url": "http://<LOCAL_MODEL_ENDPOINT>/v1",
+      "key_env": "GEOSDK_API_KEY",
+      "max_tokens": 128000,
+      "reasoning_effort": "low",
+      "enable_thinking": null,
+      "thinking_budget": null
+    },
+    {
+      "label": "deepseek",
+      "model_id": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "deployment": "online",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "key_env": "SILICONFLOW_API_KEY",
+      "max_tokens": 16384,
+      "reasoning_effort": null,
+      "enable_thinking": true,
+      "thinking_budget": 32768
+    },
+    {
+      "label": "kimi",
+      "model_id": "moonshotai/Kimi-K2.7-Code",
+      "deployment": "online",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "key_env": "SILICONFLOW_API_KEY",
+      "max_tokens": 16384,
+      "reasoning_effort": null,
+      "enable_thinking": true,
+      "thinking_budget": 32768
+    }
+  ],
+  "request_policy": {
+    "temperature": 0,
+    "max_repairs": 0,
+    "endpoint_retries": 0,
+    "stream": false,
+    "one_generation_per_model_task_arm": true,
+    "infrastructure_errors": "stop affected plan and report; no selective correctness rerun"
+  },
+  "scoring": {
+    "prospective_policy": "protocol/prospective_scoring_policy.json",
+    "geometry_policy": "protocol/geometry_reevaluation_policy_v2.json",
+    "primary_metric": "First generation analytical result correct under the common fixed-precision geometry policy; no repair."
+  },
+  "arms": ["python", "sdk"],
+  "analysis_limit": "Tasks share source datasets; report paired task-level comparison, not independent regional sampling."
+}

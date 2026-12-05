@@ -1,0 +1,1975 @@
+[
+  {
+    "id": "geo:raster.load:v1",
+    "inputs": {},
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "resource_id": {
+          "minLength": 1,
+          "title": "Resource Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource_id"
+      ],
+      "title": "LoadParams",
+      "type": "object"
+    },
+    "summary": "Load a registered raster; no arbitrary path."
+  },
+  {
+    "id": "geo:vector.load:v1",
+    "inputs": {},
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "resource_id": {
+          "minLength": 1,
+          "title": "Resource Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource_id"
+      ],
+      "title": "LoadParams",
+      "type": "object"
+    },
+    "summary": "Load a registered vector; no arbitrary path."
+  },
+  {
+    "id": "geo:raster.select:v1",
+    "inputs": {
+      "image": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "names"
+      ],
+      "title": "NamesParams",
+      "type": "object"
+    },
+    "summary": "Select existing bands by name."
+  },
+  {
+    "id": "geo:raster.rename:v1",
+    "inputs": {
+      "image": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "names"
+      ],
+      "title": "NamesParams",
+      "type": "object"
+    },
+    "summary": "Rename every band in order."
+  },
+  {
+    "id": "geo:raster.add:v1",
+    "inputs": {
+      "image": "Raster",
+      "other": "Raster"
+    },
+    "optional_inputs": [
+      "other"
+    ],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "scalar": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scalar"
+        }
+      },
+      "title": "BinaryParams",
+      "type": "object"
+    },
+    "summary": "Element-wise raster add, or finite scalar. No automatic alignment or reprojection."
+  },
+  {
+    "id": "geo:raster.subtract:v1",
+    "inputs": {
+      "image": "Raster",
+      "other": "Raster"
+    },
+    "optional_inputs": [
+      "other"
+    ],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "scalar": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scalar"
+        }
+      },
+      "title": "BinaryParams",
+      "type": "object"
+    },
+    "summary": "Element-wise raster subtract, or finite scalar. No automatic alignment or reprojection."
+  },
+  {
+    "id": "geo:raster.multiply:v1",
+    "inputs": {
+      "image": "Raster",
+      "other": "Raster"
+    },
+    "optional_inputs": [
+      "other"
+    ],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "scalar": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scalar"
+        }
+      },
+      "title": "BinaryParams",
+      "type": "object"
+    },
+    "summary": "Element-wise raster multiply, or finite scalar. No automatic alignment or reprojection."
+  },
+  {
+    "id": "geo:raster.divide:v1",
+    "inputs": {
+      "image": "Raster",
+      "other": "Raster"
+    },
+    "optional_inputs": [
+      "other"
+    ],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "scalar": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scalar"
+        }
+      },
+      "title": "BinaryParams",
+      "type": "object"
+    },
+    "summary": "Element-wise raster divide, or finite scalar. No automatic alignment or reprojection."
+  },
+  {
+    "id": "geo:raster.clip:v1",
+    "inputs": {
+      "image": "Raster",
+      "zones": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "all_touched": {
+          "default": false,
+          "title": "All Touched",
+          "type": "boolean"
+        }
+      },
+      "title": "ClipParams",
+      "type": "object"
+    },
+    "summary": "Mask and crop with supplied geometry coordinates. No automatic coordinate transformation."
+  },
+  {
+    "id": "geo:vector.select:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "names"
+      ],
+      "title": "NamesParams",
+      "type": "object"
+    },
+    "summary": "Select existing properties; preserve geometry."
+  },
+  {
+    "id": "geo:vector.reproject:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "crs": {
+          "minLength": 1,
+          "title": "Crs",
+          "type": "string"
+        }
+      },
+      "required": [
+        "crs"
+      ],
+      "title": "ReprojectParams",
+      "type": "object"
+    },
+    "summary": "Explicitly reproject vector geometries."
+  },
+  {
+    "id": "geo:vector.buffer:v2",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "distance": {
+          "title": "Distance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "distance"
+      ],
+      "title": "BufferParams",
+      "type": "object"
+    },
+    "summary": "Planar buffer in input coordinate units, including degrees. Signed finite distance; no CRS policy or implicit reprojection."
+  },
+  {
+    "id": "geo:statistics.zonal:v1",
+    "inputs": {
+      "image": "Raster",
+      "zones": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "band": {
+          "minLength": 1,
+          "title": "Band",
+          "type": "string"
+        },
+        "statistics": {
+          "items": {
+            "enum": [
+              "count",
+              "sum",
+              "mean",
+              "min",
+              "max"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Statistics",
+          "type": "array"
+        },
+        "prefix": {
+          "default": "stat",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Prefix",
+          "type": "string"
+        },
+        "all_touched": {
+          "default": false,
+          "title": "All Touched",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "band",
+        "statistics"
+      ],
+      "title": "ZonalParams",
+      "type": "object"
+    },
+    "summary": "Zonal statistics using supplied geometry coordinates; no automatic transformation. Omit masked/nonfinite cells. Empty zones: count=0, other stats=null; preserve zones."
+  },
+  {
+    "id": "geo:raster.abs:v1",
+    "inputs": {
+      "image": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyParams",
+      "type": "object"
+    },
+    "summary": "Absolute values; preserve masks."
+  },
+  {
+    "id": "geo:raster.compare:v1",
+    "inputs": {
+      "image": "Raster",
+      "other": "Raster"
+    },
+    "optional_inputs": [
+      "other"
+    ],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "scalar": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scalar"
+        },
+        "predicate": {
+          "enum": [
+            "lt",
+            "le",
+            "eq",
+            "ne",
+            "ge",
+            "gt"
+          ],
+          "title": "Predicate",
+          "type": "string"
+        }
+      },
+      "required": [
+        "predicate"
+      ],
+      "title": "CompareParams",
+      "type": "object"
+    },
+    "summary": "Compare to scalar or raster; output 0/1, propagate both input masks; no alignment."
+  },
+  {
+    "id": "geo:raster.mask:v1",
+    "inputs": {
+      "image": "Raster",
+      "condition": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyParams",
+      "type": "object"
+    },
+    "summary": "Keep image cells where condition is valid and nonzero. No alignment or reprojection."
+  },
+  {
+    "id": "geo:raster.where:v1",
+    "inputs": {
+      "image": "Raster",
+      "condition": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "WhereParams",
+      "type": "object"
+    },
+    "summary": "Replace with scalar where condition is nonzero; propagate image and condition masks."
+  },
+  {
+    "id": "geo:raster.reclassify:v1",
+    "inputs": {
+      "image": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "breaks": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Breaks",
+          "type": "array"
+        },
+        "values": {
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "breaks",
+        "values"
+      ],
+      "title": "ReclassifyParams",
+      "type": "object"
+    },
+    "summary": "Bins [-inf,b0), [b0,b1), ..., [bn,inf]; equality enters upper bin. Preserve masks."
+  },
+  {
+    "id": "geo:raster.terrain:v1",
+    "inputs": {
+      "image": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "enum": [
+            "slope",
+            "aspect"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "band": {
+          "default": "Elevation",
+          "title": "Band",
+          "type": "string"
+        },
+        "z_factor": {
+          "default": 1.0,
+          "title": "Z Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "metric"
+      ],
+      "title": "TerrainParams",
+      "type": "object"
+    },
+    "summary": "3x3 Horn gradient in supplied affine coordinate units, multiplied by z_factor; degrees. Any missing neighbor or outer border invalid. Aspect downslope clockwise from north, flat=0. No CRS policy."
+  },
+  {
+    "id": "geo:raster.polygonize:v1",
+    "inputs": {
+      "image": "Raster",
+      "values": "Raster"
+    },
+    "optional_inputs": [
+      "values"
+    ],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "band": {
+          "title": "Band",
+          "type": "string"
+        },
+        "code_field": {
+          "default": "code",
+          "title": "Code Field",
+          "type": "string"
+        },
+        "mean_field": {
+          "default": "mean_value",
+          "title": "Mean Field",
+          "type": "string"
+        },
+        "area_field": {
+          "default": "area",
+          "title": "Area Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "band"
+      ],
+      "title": "PolygonizeParams",
+      "type": "object"
+    },
+    "summary": "Integer single-band labels, 4-connected shapes dissolved per code. Omit masked cells; pixel_count, configurable area_field=abs(affine determinant)*count (coordinate square units), optional mean from values band 1. No class means if values is absent; no geometry repair."
+  },
+  {
+    "id": "geo:vector.spatial_filter:v1",
+    "inputs": {
+      "collection": "Vector",
+      "zones": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "default": "intersects",
+          "enum": [
+            "intersects",
+            "covered_by",
+            "within",
+            "disjoint"
+          ],
+          "title": "Predicate",
+          "type": "string"
+        }
+      },
+      "title": "SpatialFilterParams",
+      "type": "object"
+    },
+    "summary": "Filter by predicate against union of zones; preserve input attributes/order; no transformation."
+  },
+  {
+    "id": "geo:vector.clip:v1",
+    "inputs": {
+      "collection": "Vector",
+      "zones": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyParams",
+      "type": "object"
+    },
+    "summary": "Intersect each geometry with union of zones; preserve rows including empty geometries. No repair or transformation."
+  },
+  {
+    "id": "geo:vector.rings:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "radii": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Radii",
+          "type": "array"
+        }
+      },
+      "required": [
+        "radii"
+      ],
+      "title": "RingsParams",
+      "type": "object"
+    },
+    "summary": "Per feature, ordered concentric buffer differences in input units; quad_segs=16, round joins; add ring_id=1..N, inner_distance, outer_distance (input coordinate units); preserve source properties."
+  },
+  {
+    "id": "geo:vector.rename_properties:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "old": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Old",
+          "type": "array"
+        },
+        "new": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "New",
+          "type": "array"
+        }
+      },
+      "required": [
+        "old",
+        "new"
+      ],
+      "title": "RenamePropertiesParams",
+      "type": "object"
+    },
+    "summary": "Rename existing property columns in old/new lists, preserving geometry and other properties."
+  },
+  {
+    "id": "geo:statistics.zonal_centers:v1",
+    "inputs": {
+      "image": "Raster",
+      "zones": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "band": {
+          "minLength": 1,
+          "title": "Band",
+          "type": "string"
+        },
+        "statistics": {
+          "items": {
+            "enum": [
+              "count",
+              "sum",
+              "mean",
+              "min",
+              "max"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Statistics",
+          "type": "array"
+        },
+        "prefix": {
+          "default": "stat",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Prefix",
+          "type": "string"
+        },
+        "all_touched": {
+          "default": false,
+          "title": "All Touched",
+          "type": "boolean"
+        },
+        "exclusive_by": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusive By"
+        }
+      },
+      "required": [
+        "band",
+        "statistics"
+      ],
+      "title": "CenterZonalParams",
+      "type": "object"
+    },
+    "summary": "Explicit pixel-center coverage including boundary; all_touched must be false. Preserve zones; empty count=0, other stats=null. exclusive_by optionally assigns overlap to first row within each group, before data masking; independent groups may overlap. No coordinate transformation."
+  },
+  {
+    "id": "geo:vector.set_property:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "PropertyParams",
+      "type": "object"
+    },
+    "summary": "Set a literal property, preserving rows."
+  },
+  {
+    "id": "geo:vector.calculate:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "add",
+            "subtract",
+            "multiply",
+            "divide"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "left": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "field",
+        "operation",
+        "left",
+        "right"
+      ],
+      "title": "CalculateParams",
+      "type": "object"
+    },
+    "summary": "Column arithmetic; strings reference fields; zero division and nonfinite values become null."
+  },
+  {
+    "id": "geo:vector.filter:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "predicate": {
+          "enum": [
+            "lt",
+            "le",
+            "eq",
+            "ne",
+            "ge",
+            "gt"
+          ],
+          "title": "Predicate",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "predicate",
+        "value"
+      ],
+      "title": "FilterParams",
+      "type": "object"
+    },
+    "summary": "Compare a property to a literal; null comparisons never match."
+  },
+  {
+    "id": "geo:vector.row_id:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "default": "row_id",
+          "title": "Field",
+          "type": "string"
+        },
+        "start": {
+          "default": 1,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "title": "IdParams",
+      "type": "object"
+    },
+    "summary": "Stable sequential IDs in current row order; reject existing field."
+  },
+  {
+    "id": "geo:vector.lag_difference:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "output": {
+          "title": "Output",
+          "type": "string"
+        },
+        "by": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "By",
+          "type": "array"
+        },
+        "order": {
+          "title": "Order",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "output",
+        "by",
+        "order"
+      ],
+      "title": "LagParams",
+      "type": "object"
+    },
+    "summary": "Sort by group/order; current minus previous; first or missing pair gives null."
+  },
+  {
+    "id": "geo:vector.concat:v1",
+    "inputs": {
+      "collection": "Vector",
+      "other": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Contract",
+      "type": "object"
+    },
+    "summary": "Append rows in order; union property columns; no implicit coordinate conversion."
+  },
+  {
+    "id": "geo:vector.join:v1",
+    "inputs": {
+      "collection": "Vector",
+      "other": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "On",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "on",
+        "fields"
+      ],
+      "title": "JoinParams",
+      "type": "object"
+    },
+    "summary": "Left many-to-one property join on keys; preserve left geometry/order. Empty keys broadcast exactly one right row; reject collisions or duplicate right keys."
+  },
+  {
+    "id": "geo:table.set_property:v1",
+    "inputs": {
+      "collection": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "PropertyParams",
+      "type": "object"
+    },
+    "summary": "Set a literal property, preserving rows."
+  },
+  {
+    "id": "geo:table.calculate:v1",
+    "inputs": {
+      "collection": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "add",
+            "subtract",
+            "multiply",
+            "divide"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "left": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "field",
+        "operation",
+        "left",
+        "right"
+      ],
+      "title": "CalculateParams",
+      "type": "object"
+    },
+    "summary": "Column arithmetic; strings reference fields; zero division and nonfinite values become null."
+  },
+  {
+    "id": "geo:table.filter:v1",
+    "inputs": {
+      "collection": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "predicate": {
+          "enum": [
+            "lt",
+            "le",
+            "eq",
+            "ne",
+            "ge",
+            "gt"
+          ],
+          "title": "Predicate",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "predicate",
+        "value"
+      ],
+      "title": "FilterParams",
+      "type": "object"
+    },
+    "summary": "Compare a property to a literal; null comparisons never match."
+  },
+  {
+    "id": "geo:table.row_id:v1",
+    "inputs": {
+      "collection": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "default": "row_id",
+          "title": "Field",
+          "type": "string"
+        },
+        "start": {
+          "default": 1,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "title": "IdParams",
+      "type": "object"
+    },
+    "summary": "Stable sequential IDs in current row order; reject existing field."
+  },
+  {
+    "id": "geo:table.lag_difference:v1",
+    "inputs": {
+      "collection": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "output": {
+          "title": "Output",
+          "type": "string"
+        },
+        "by": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "By",
+          "type": "array"
+        },
+        "order": {
+          "title": "Order",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "output",
+        "by",
+        "order"
+      ],
+      "title": "LagParams",
+      "type": "object"
+    },
+    "summary": "Sort by group/order; current minus previous; first or missing pair gives null."
+  },
+  {
+    "id": "geo:table.concat:v1",
+    "inputs": {
+      "collection": "Table",
+      "other": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Contract",
+      "type": "object"
+    },
+    "summary": "Append rows in order; union property columns; no implicit coordinate conversion."
+  },
+  {
+    "id": "geo:table.join:v1",
+    "inputs": {
+      "collection": "Table",
+      "other": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "On",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "on",
+        "fields"
+      ],
+      "title": "JoinParams",
+      "type": "object"
+    },
+    "summary": "Left many-to-one property join on keys; preserve left geometry/order. Empty keys broadcast exactly one right row; reject collisions or duplicate right keys."
+  },
+  {
+    "id": "geo:vector.dissolve:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "items": {
+            "type": "string"
+          },
+          "title": "By",
+          "type": "array"
+        }
+      },
+      "title": "DissolveParams",
+      "type": "object"
+    },
+    "summary": "Union geometries per key in first-occurrence order; retain only keys and geometry. Without keys return one row including EMPTY for no input."
+  },
+  {
+    "id": "geo:vector.difference:v1",
+    "inputs": {
+      "collection": "Vector",
+      "zones": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Contract",
+      "type": "object"
+    },
+    "summary": "Subtract union of zones from each row, keeping attributes and empties."
+  },
+  {
+    "id": "geo:vector.measure:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "metric": {
+          "enum": [
+            "area",
+            "length"
+          ],
+          "title": "Metric",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "metric"
+      ],
+      "title": "MeasureParams",
+      "type": "object"
+    },
+    "summary": "Add planar geometry area or length in coordinate units; no CRS policy."
+  },
+  {
+    "id": "geo:vector.explode:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Contract",
+      "type": "object"
+    },
+    "summary": "Split multipart geometries in library order; retain properties; omit empty parts."
+  },
+  {
+    "id": "geo:vector.geometry_parts:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "enum": [
+            "point",
+            "line",
+            "polygon"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension"
+      ],
+      "title": "GeometryPartsParams",
+      "type": "object"
+    },
+    "summary": "Extract specified dimension recursively from collections, preserving one row including empty result per input."
+  },
+  {
+    "id": "geo:vector.spatial_count:v1",
+    "inputs": {
+      "collection": "Vector",
+      "points": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "unique_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unique By"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "SpatialCountParams",
+      "type": "object"
+    },
+    "summary": "Per query geometry count intersecting input rows including boundary, or rows within explicit distance. Optional unique_by distinct non-null property. No cross-query deduplication."
+  },
+  {
+    "id": "geo:vector.nearest:v1",
+    "inputs": {
+      "collection": "Vector",
+      "other": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "k": {
+          "default": 1,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "K",
+          "type": "integer"
+        },
+        "id_field": {
+          "default": "source_id",
+          "title": "Id Field",
+          "type": "string"
+        },
+        "exclude_self": {
+          "default": false,
+          "title": "Exclude Self",
+          "type": "boolean"
+        },
+        "prefix": {
+          "default": "nearest",
+          "title": "Prefix",
+          "type": "string"
+        },
+        "connections": {
+          "default": false,
+          "title": "Connections",
+          "type": "boolean"
+        }
+      },
+      "title": "NearestParams",
+      "type": "object"
+    },
+    "summary": "Rank planar geometry distances then candidate ID; optional self exclusion by id_field; retain query geometry or shortest connecting lines. Add prefix_id, prefix_distance, prefix_rank; no matches retain query with null fields."
+  },
+  {
+    "id": "geo:vector.overlap_area:v1",
+    "inputs": {
+      "collection": "Vector",
+      "other": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "exclude_matching": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Matching"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "OverlapParams",
+      "type": "object"
+    },
+    "summary": "Area intersecting union of other geometries, optionally excluding rows with equal specified key; preserve query geometry."
+  },
+  {
+    "id": "geo:vector.grid:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Columns",
+          "type": "integer"
+        },
+        "rows": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "field": {
+          "default": "grid_id",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "title": "GridParams",
+      "type": "object"
+    },
+    "summary": "Split union bounding box into columns*rows rectangles; north-to-south, west-to-east IDs starting at 1. Does not clip to union."
+  },
+  {
+    "id": "geo:vector.complete:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        },
+        "zero_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Zero Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "field",
+        "values"
+      ],
+      "title": "CompleteParams",
+      "type": "object"
+    },
+    "summary": "Order and complete unique category values with EMPTY geometries; specified numeric fields fill zero, other fields null; reject duplicate keys or unlisted values."
+  },
+  {
+    "id": "geo:vector.sample_lines:v1",
+    "inputs": {
+      "collection": "Vector",
+      "zones": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "distance": {
+          "exclusiveMinimum": 0,
+          "title": "Distance",
+          "type": "number"
+        },
+        "id_field": {
+          "default": "source_id",
+          "title": "Id Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "distance"
+      ],
+      "title": "SampleLinesParams",
+      "type": "object"
+    },
+    "summary": "Clip original line traversals to union of zones without merging retraced segments or splitting at self intersections. Sample each contiguous in-zone traversal every distance plus endpoints once. Original direction retained. Sort by oriented endpoint tuples then original part/chainage for zero-based part_id; chainage_m resets per clipped traversal."
+  },
+  {
+    "id": "geo:raster.stack:v1",
+    "inputs": {
+      "image": "Raster",
+      "other": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Contract",
+      "type": "object"
+    },
+    "summary": "Append bands; explicit identical grid required by operation; no resampling; unique band names."
+  },
+  {
+    "id": "geo:raster.focal:v1",
+    "inputs": {
+      "image": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "statistic": {
+          "enum": [
+            "min",
+            "max",
+            "mean"
+          ],
+          "title": "Statistic",
+          "type": "string"
+        },
+        "size": {
+          "maximum": 101,
+          "minimum": 1,
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "statistic",
+        "size"
+      ],
+      "title": "FocalParams",
+      "type": "object"
+    },
+    "summary": "Per-band complete odd square window reduction including center; any missing neighbor and outer half-window border invalid."
+  },
+  {
+    "id": "geo:raster.aggregate:v1",
+    "inputs": {
+      "image": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Raster",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "factor": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Factor",
+          "type": "integer"
+        },
+        "min_valid": {
+          "minimum": 1,
+          "title": "Min Valid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "factor",
+        "min_valid"
+      ],
+      "title": "AggregateParams",
+      "type": "object"
+    },
+    "summary": "Nonoverlapping factor*factor per-band mean; min_valid gate; dimensions must divide exactly; affine scaled, no shifting or resampling."
+  },
+  {
+    "id": "geo:raster.components:v1",
+    "inputs": {
+      "image": "Raster",
+      "values": "Raster"
+    },
+    "optional_inputs": [
+      "values"
+    ],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "band": {
+          "title": "Band",
+          "type": "string"
+        },
+        "min_cells": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Min Cells",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "band"
+      ],
+      "title": "ComponentsParams",
+      "type": "object"
+    },
+    "summary": "Four-connected nonzero valid cells, stable IDs by top-left pixel; omit components below min_cells, preserve holes; patch_id,pixel_count,area_m2 and optional mean_value from first values band."
+  },
+  {
+    "id": "geo:raster.statistics:v1",
+    "inputs": {
+      "image": "Raster"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "band": {
+          "title": "Band",
+          "type": "string"
+        },
+        "statistics": {
+          "items": {
+            "enum": [
+              "count",
+              "mean",
+              "p5",
+              "p50",
+              "p95"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Statistics",
+          "type": "array"
+        },
+        "prefix": {
+          "default": "stat",
+          "title": "Prefix",
+          "type": "string"
+        }
+      },
+      "required": [
+        "band",
+        "statistics"
+      ],
+      "title": "RasterStatisticsParams",
+      "type": "object"
+    },
+    "summary": "One-row JSON-compatible table: count=0 and other stats=null on empty support; linear quantiles, prefixed columns."
+  },
+  {
+    "id": "geo:raster.sample:v1",
+    "inputs": {
+      "image": "Raster",
+      "points": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "band": {
+          "title": "Band",
+          "type": "string"
+        },
+        "field": {
+          "default": "value",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "band"
+      ],
+      "title": "SampleParams",
+      "type": "object"
+    },
+    "summary": "Read containing raster pixel at each point; outside/masked value=null; no coordinate transformation."
+  },
+  {
+    "id": "geo:table.rename_properties:v1",
+    "inputs": {
+      "collection": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "old": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Old",
+          "type": "array"
+        },
+        "new": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "New",
+          "type": "array"
+        }
+      },
+      "required": [
+        "old",
+        "new"
+      ],
+      "title": "RenameParams",
+      "type": "object"
+    },
+    "summary": "Rename property columns; reject missing fields and duplicate target columns."
+  },
+  {
+    "id": "geo:table.select:v1",
+    "inputs": {
+      "collection": "Table"
+    },
+    "optional_inputs": [],
+    "output": "Table",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "items": {
+            "type": "string"
+          },
+          "title": "By",
+          "type": "array"
+        }
+      },
+      "title": "DissolveParams",
+      "type": "object"
+    },
+    "summary": "Select columns specified by by; preserve row order."
+  },
+  {
+    "id": "geo:vector.sort_geometry:v1",
+    "inputs": {
+      "collection": "Vector"
+    },
+    "optional_inputs": [],
+    "output": "Vector",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "EmptyParams",
+      "type": "object"
+    },
+    "summary": "Sort by geometry bounds then normalized WKB, ascending; empty geometries last. Useful before stable patch numbering."
+  }
+]

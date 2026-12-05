@@ -1,0 +1,183 @@
+{
+  "$defs": {
+    "RasterMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "bands": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Bands",
+          "type": "array"
+        },
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crs"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "transform": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "title": "Transform",
+          "type": "array"
+        }
+      },
+      "required": [
+        "bands",
+        "width",
+        "height",
+        "transform"
+      ],
+      "title": "RasterMetadata",
+      "type": "object"
+    },
+    "Resource": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "Raster",
+            "Vector"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "title": "Revision",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "raster": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RasterMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "vector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VectorMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "revision",
+        "path",
+        "sha256"
+      ],
+      "title": "Resource",
+      "type": "object"
+    },
+    "VectorMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crs"
+        },
+        "geometry_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Geometry Types",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "geometry_types",
+        "fields"
+      ],
+      "title": "VectorMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "geosdk.catalog/1",
+      "default": "geosdk.catalog/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "resources": {
+      "items": {
+        "$ref": "#/$defs/Resource"
+      },
+      "title": "Resources",
+      "type": "array"
+    }
+  },
+  "required": [
+    "resources"
+  ],
+  "title": "CatalogDocument",
+  "type": "object"
+}

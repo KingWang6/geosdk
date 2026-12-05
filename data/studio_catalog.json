@@ -1,0 +1,145 @@
+{
+  "schema_version": "geosdk.catalog/1",
+  "resources": [
+    {
+      "id": "bus_routes",
+      "type": "Vector",
+      "revision": "candidate-25d276eca71cb7de",
+      "path": "../opensource/bundle/public/39/inputs/resource_000.gpkg",
+      "title": "bus_routes",
+      "sha256": "25d276eca71cb7de4346e7aa26f68c7165a1220e25fe59664342467754ce81ee",
+      "raster": null,
+      "vector": {
+        "crs": "EPSG:4326",
+        "geometry_types": [
+          "LineString"
+        ],
+        "fields": [
+          "source_id"
+        ]
+      }
+    },
+    {
+      "id": "dsm_nj",
+      "type": "Raster",
+      "revision": "candidate-f8abfc608741ac60",
+      "path": "../opensource/bundle/public/39/inputs/resource_001.tif",
+      "title": "dsm_nj",
+      "sha256": "f8abfc608741ac60849cc5dbd7b2cb9884af7e5087e237d3a06d172400d28722",
+      "raster": {
+        "bands": [
+          "Elevation"
+        ],
+        "crs": "EPSG:32650",
+        "width": 340,
+        "height": 340,
+        "transform": [
+          30.0,
+          0.0,
+          665100.0,
+          0.0,
+          -30.0,
+          3535920.0
+        ]
+      },
+      "vector": null
+    },
+    {
+      "id": "aoi_nj",
+      "type": "Vector",
+      "revision": "candidate-7c9175b56ccd3ad2",
+      "path": "../opensource/bundle/public/39/inputs/resource_002.gpkg",
+      "title": "aoi_nj",
+      "sha256": "7c9175b56ccd3ad20f7733ec3d532ce049eef84199d1f2e2bd3e7e8b48623afd",
+      "raster": null,
+      "vector": {
+        "crs": "EPSG:4326",
+        "geometry_types": [
+          "Polygon"
+        ],
+        "fields": [
+          "source_id"
+        ]
+      }
+    },
+    {
+      "id": "img_may",
+      "type": "Raster",
+      "revision": "candidate-269ac75b04efa18d",
+      "path": "../opensource/bundle/public/40/inputs/resource_000.tif",
+      "title": "img_may",
+      "sha256": "269ac75b04efa18da7f9ef1262a9c8b1d9b0ad3c1feec7fb6bd441ded92dec54",
+      "raster": {
+        "bands": [
+          "B3",
+          "B4",
+          "B8"
+        ],
+        "crs": "EPSG:32650",
+        "width": 1020,
+        "height": 1020,
+        "transform": [
+          10.0,
+          0.0,
+          665100.0,
+          0.0,
+          -10.0,
+          3535920.0
+        ]
+      },
+      "vector": null
+    },
+    {
+      "id": "img_nov",
+      "type": "Raster",
+      "revision": "candidate-f3005460344c8104",
+      "path": "../opensource/bundle/public/40/inputs/resource_001.tif",
+      "title": "img_nov",
+      "sha256": "f3005460344c81040b458fb0d2b29c6f0ef8c0b89c14844174b88d97bf7acce9",
+      "raster": {
+        "bands": [
+          "B3",
+          "B4",
+          "B8"
+        ],
+        "crs": "EPSG:32650",
+        "width": 1020,
+        "height": 1020,
+        "transform": [
+          10.0,
+          0.0,
+          665100.0,
+          0.0,
+          -10.0,
+          3535920.0
+        ]
+      },
+      "vector": null
+    },
+    {
+      "id": "mask_pair",
+      "type": "Raster",
+      "revision": "candidate-17af5f291c8c9847",
+      "path": "../opensource/bundle/public/40/inputs/resource_002.tif",
+      "title": "mask_pair",
+      "sha256": "17af5f291c8c98475066280bad13548ad1e80459285dd52c4fbe6b802a2e72e1",
+      "raster": {
+        "bands": [
+          "both_dates_valid_1"
+        ],
+        "crs": "EPSG:32650",
+        "width": 1020,
+        "height": 1020,
+        "transform": [
+          10.0,
+          0.0,
+          665100.0,
+          0.0,
+          -10.0,
+          3535920.0
+        ]
+      },
+      "vector": null
+    }
+  ]
+}

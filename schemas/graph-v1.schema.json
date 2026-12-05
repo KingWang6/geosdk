@@ -1,0 +1,167 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "Node": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "operator": {
+          "minLength": 1,
+          "title": "Operator",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "params": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "output_type": {
+          "enum": [
+            "Raster",
+            "Vector",
+            "Table"
+          ],
+          "title": "Output Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "operator",
+        "output_type"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "NodeRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "node",
+          "default": "node",
+          "title": "Kind",
+          "type": "string"
+        },
+        "ref": {
+          "minLength": 1,
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "ResourceUse": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "Raster",
+            "Vector",
+            "Table"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "ResourceUse",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "geosdk.graph/1",
+      "default": "geosdk.graph/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "operator_set": {
+      "const": "geosdk.ops/1",
+      "default": "geosdk.ops/1",
+      "title": "Operator Set",
+      "type": "string"
+    },
+    "resources": {
+      "items": {
+        "$ref": "#/$defs/ResourceUse"
+      },
+      "title": "Resources",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "maxItems": 512,
+      "minItems": 1,
+      "title": "Nodes",
+      "type": "array"
+    },
+    "outputs": {
+      "additionalProperties": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "minProperties": 1,
+      "title": "Outputs",
+      "type": "object"
+    }
+  },
+  "required": [
+    "resources",
+    "nodes",
+    "outputs"
+  ],
+  "title": "Graph",
+  "type": "object"
+}
