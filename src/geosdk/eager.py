@@ -1,12 +1,14 @@
-"""Immediate-execution Python interface backed by the GeoSDK operation kernels.
+"""Function-oriented, immediate-execution GIS API for the Python baseline.
 
-This module reuses the declarative SDK's operation registry and runtime
-implementations while executing each operation as soon as it is called. It does not
-construct or validate a computational graph.
+The API exposes ordinary functions over materialized RasterValue, GeoDataFrame and
+DataFrame objects. It shares GeoSDK's operation contracts and GIS kernels, but does
+not expose GeoSDK expression objects, a fluent expression API, or a computational
+graph.
 """
 
 from __future__ import annotations
 
+import inspect
 import json
 import time
 from pathlib import Path
@@ -21,106 +23,238 @@ from pydantic import ValidationError
 
 from .catalog import file_sha256
 from .errors import GeoError
-from .registry import operation_for_name
+from .registry import OPERATIONS_BY_NAME, operation_for_name
 from .runtime import Executor, describe_raster, describe_vector
-from .sdk import Expression, GeoProgram, RasterExpr, TableExpr, VectorExpr
 from .values import RasterValue
 
 _OUTPUT_SUFFIX = {"Raster": ".tif", "Vector": ".gpkg", "Table": ".json"}
-class _EagerExpressionMixin:
-    @property
-    def type(self):
-        return self.program._types[self.node_id]
 
-
-class EagerRasterExpr(_EagerExpressionMixin, RasterExpr):
-    pass
-
-
-class EagerVectorExpr(_EagerExpressionMixin, VectorExpr):
-    pass
-
-
-class EagerTableExpr(_EagerExpressionMixin, TableExpr):
-    pass
-
-
-_OUTPUT_EXPRESSION = {
-    "Raster": EagerRasterExpr,
-    "Vector": EagerVectorExpr,
-    "Table": EagerTableExpr,
+_FUNCTION_NAMES = {
+    "raster.load": "read_raster",
+    "vector.load": "read_vector",
+    "raster.select": "select_bands",
+    "raster.rename": "rename_bands",
+    "raster.add": "add_rasters",
+    "raster.subtract": "subtract_rasters",
+    "raster.multiply": "multiply_rasters",
+    "raster.divide": "divide_rasters",
+    "raster.clip": "clip_raster",
+    "raster.abs": "absolute_raster",
+    "raster.compare": "compare_raster",
+    "raster.mask": "mask_raster",
+    "raster.where": "replace_raster_where",
+    "raster.reclassify": "reclassify_raster",
+    "raster.terrain": "derive_terrain",
+    "raster.polygonize": "polygonize_raster",
+    "vector.select": "select_fields",
+    "vector.reproject": "reproject_vector",
+    "vector.buffer": "buffer_vector",
+    "vector.spatial_filter": "filter_features",
+    "vector.clip": "clip_vector",
+    "vector.rings": "create_buffer_rings",
+    "vector.rename_properties": "rename_vector_fields",
+    "vector.sort_geometry": "sort_by_geometry",
+    "statistics.zonal": "zonal_statistics",
+    "statistics.zonal_centers": "zonal_statistics_centers",
 }
 
 
-class EagerGeoProgram(GeoProgram):
-    """High-level Python SDK that evaluates every GIS operation immediately.
+def _function_name(operation_name: str) -> str:
+    return _FUNCTION_NAMES.get(operation_name, operation_name.replace(".", "_"))
 
-    Public raster/vector/table methods and operation signatures are inherited from
-    GeoProgram. Unlike GeoProgram, this class stores materialized values rather
-    than graph nodes. Per-operation parameter and input type contracts are retained,
-    but AST parsing and graph construction/validation are not used.
+
+def _field_default(field):
+    if field.is_required():
+        return inspect.Parameter.empty
+    if field.default_factory is not None:
+        return field.default_factory()
+    return field.default
+
+
+def _function_signature(spec, operation_name):
+    parameters = []
+    input_names = list(spec.inputs)
+    optional_inputs = set(spec.optional_inputs)
+    required_inputs = [name for name in input_names if name not in optional_inputs]
+    optional_input_names = [name for name in input_names if name in optional_inputs]
+
+    for name in required_inputs:
+        parameters.append(
+            inspect.Parameter(name, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        )
+    for name in optional_input_names:
+        parameters.append(
+            inspect.Parameter(
+                name, inspect.Parameter.POSITIONAL_OR_KEYWORD, default=None
+            )
+        )
+
+    for name, field in spec.params.model_fields.items():
+        kind = inspect.Parameter.POSITIONAL_OR_KEYWORD if operation_name in {
+            "raster.load", "vector.load"
+        } else inspect.Parameter.KEYWORD_ONLY
+        parameters.append(
+            inspect.Parameter(name, kind, default=_field_default(field))
+        )
+    return inspect.Signature(parameters)
+
+
+def _value_type(value):
+    if isinstance(value, RasterValue):
+        return "Raster"
+    if isinstance(value, gpd.GeoDataFrame):
+        return "Vector"
+    if isinstance(value, pd.DataFrame):
+        return "Table"
+    return None
+
+
+def functional_api_description():
+    """Return the callable API specification supplied to the LLM."""
+    functions = []
+    for operation_name, spec in sorted(OPERATIONS_BY_NAME.items()):
+        name = _function_name(operation_name)
+        signature = _function_signature(spec, operation_name)
+        functions.append(
+            {
+                "function": name,
+                "signature": f"{name}{signature}",
+                "inputs": spec.inputs,
+                "optional_inputs": list(spec.optional_inputs),
+                "summary": spec.summary,
+            }
+        )
+    functions.extend(
+        [
+            {
+                "function": "normalized_difference",
+                "signature": "normalized_difference(image, positive_band, negative_band, name='index')",
+                "summary": "Calculate a normalized difference index from two existing raster bands.",
+            },
+            {
+                "function": "outputs",
+                "signature": "outputs(names, values)",
+                "summary": "Return a named dictionary of materialized output objects.",
+            },
+        ]
+    )
+    return {
+        "style": "ordinary Python function calls over materialized data objects",
+        "functions": functions,
+        "data_objects": {
+            "Raster": "RasterValue containing a masked array, transform, CRS and band names",
+            "Vector": "GeoPandas GeoDataFrame",
+            "Table": "Pandas DataFrame",
+        },
+        "execution": "Each function performs its GIS operation immediately and returns the actual result object.",
+        "restrictions": [
+            "Do not use GeoSDK expression objects or chained data-object methods.",
+            "Do not import geosdk or access arbitrary input/output paths.",
+            "Read inputs only with read_raster(resource_id) and read_vector(resource_id).",
+            "Assign the final data object or outputs(...) result to result.",
+        ],
+    }
+
+
+class FunctionalGIS:
+    """Provides ordinary function-style GIS operations over materialized data.
+
+    Example:
+        image = read_raster("D1")
+        zones = read_vector("D2")
+        selected = select_bands(image, names=["B8", "B4"])
+        ndvi = normalized_difference(selected, "B8", "B4", name="NDVI")
+        result = zonal_statistics(ndvi, zones, band="NDVI",
+                                  statistics=["count", "mean"])
+
+    Functions are exposed through :meth:\`namespace\` and injected into the
+    generated program's global namespace by the trusted experiment worker.
     """
 
     def __init__(self, catalog, max_cells: int = 10_000_000, max_operations: int = 512):
-        super().__init__()
         self.catalog = catalog
         self._executor = Executor(catalog, max_cells=max_cells)
-        self._values: dict[str, Any] = {}
-        self._types: dict[str, str] = {}
+        self._max_operations = max_operations
+        self._operation_count = 0
         self._trace: list[dict[str, Any]] = []
         self._started = time.perf_counter()
-        self._max_operations = max_operations
+        self._functions = {
+            _function_name(name): self._make_function(name, spec)
+            for name, spec in OPERATIONS_BY_NAME.items()
+        }
+        self._functions["normalized_difference"] = self.normalized_difference
+        self._functions["outputs"] = self.outputs
 
-    def _add(self, name: str, inputs: dict[str, Expression], params: dict):
-        try:
-            operation = operation_for_name(name)
-        except KeyError as exc:
-            raise GeoError(
-                "UNKNOWN_OPERATION", "Operation is not registered", operation=name
-            ) from exc
+    def _make_function(self, operation_name, spec):
+        function_name = _function_name(operation_name)
+        signature = _function_signature(spec, operation_name)
+        input_names = list(spec.inputs)
+        parameter_names = list(spec.params.model_fields)
 
-        required = set(operation.inputs) - set(operation.optional_inputs)
+        def operation_function(*args, **kwargs):
+            bound = signature.bind(*args, **kwargs)
+            bound.apply_defaults()
+            arguments = bound.arguments
+            inputs = {
+                name: arguments[name]
+                for name in input_names
+                if arguments.get(name) is not None
+            }
+            params = {name: arguments[name] for name in parameter_names}
+            return self._apply(operation_name, inputs, params)
+
+        operation_function.__name__ = function_name
+        operation_function.__qualname__ = function_name
+        operation_function.__signature__ = signature
+        operation_function.__doc__ = (
+            f"{spec.summary}\n"
+            f"Inputs: {spec.inputs}. Optional inputs: {list(spec.optional_inputs)}."
+        )
+        return operation_function
+
+    def namespace(self):
+        """Return the bare function names available to a generated Python script."""
+        return dict(self._functions)
+
+    def _apply(self, operation_name, inputs, params):
+        spec = operation_for_name(operation_name)
+        required = set(spec.inputs) - set(spec.optional_inputs)
         supplied = set(inputs)
-        if not required <= supplied or supplied - set(operation.inputs):
+        if not required <= supplied or supplied - set(spec.inputs):
             raise GeoError(
                 "INPUT_SLOTS",
                 "Unexpected or missing operation inputs",
-                operation=name,
+                operation=operation_name,
                 required=sorted(required),
                 supplied=sorted(supplied),
             )
 
-        for key, expression in inputs.items():
-            if not isinstance(expression, Expression) or expression.program is not self:
-                raise GeoError(
-                    "GRAPH_OWNERSHIP",
-                    "Inputs must belong to this EagerGeoProgram",
-                    operation=name,
-                    input=key,
-                )
-            if operation.inputs.get(key) != expression.type:
+        for key, value in inputs.items():
+            expected = spec.inputs[key]
+            actual = _value_type(value)
+            if actual != expected:
                 raise GeoError(
                     "INPUT_TYPE",
                     "Input has the wrong data type",
-                    operation=name,
+                    operation=operation_name,
                     input=key,
-                    expected=operation.inputs.get(key),
-                    actual=expression.type,
+                    expected=expected,
+                    actual=actual,
                 )
 
         try:
-            normalized = operation.params.model_validate(params).model_dump(mode="json")
+            normalized = spec.params.model_validate(params).model_dump(mode="json")
         except ValidationError as exc:
             raise GeoError(
                 "PARAMETER",
                 "Invalid operation parameters",
-                operation=name,
+                operation=operation_name,
                 errors=exc.errors(
                     include_url=False, include_input=False, include_context=False
                 ),
             ) from exc
 
-        if name in {
+        if operation_name in {
             "raster.add",
             "raster.subtract",
             "raster.multiply",
@@ -131,34 +265,30 @@ class EagerGeoProgram(GeoProgram):
                 raise GeoError(
                     "PARAMETER",
                     "Provide exactly one other raster or scalar",
-                    operation=name,
+                    operation=operation_name,
                 )
-        if "names" in normalized:
-            names = normalized["names"]
-            if any(not item.strip() for item in names) or len(names) != len(set(names)):
-                raise GeoError("PARAMETER", "Names must be nonempty and unique", operation=name)
-        if "statistics" in normalized and len(normalized["statistics"]) != len(
-            set(normalized["statistics"])
-        ):
-            raise GeoError("PARAMETER", "Statistics must be unique", operation=name)
 
-        if len(self._values) >= self._max_operations:
+        if self._operation_count >= self._max_operations:
             raise GeoError(
                 "OPERATION_LIMIT",
-                "An eager program may contain at most the configured number of operations",
+                "A functional Python program may contain at most the configured number of GIS operations",
                 max_operations=self._max_operations,
             )
 
-        operation_id = f"e{len(self._values) + 1}"
-        operation_record = SimpleNamespace(
-            id=operation_id, operator=operation.id, params=normalized
-        )
-        materialized_inputs = {
-            key: self._values[value.node_id] for key, value in inputs.items()
-        }
+        self._operation_count += 1
+        operation_id = f"e{self._operation_count}"
+        node = SimpleNamespace(id=operation_id, operator=spec.id, params=normalized)
         started = time.perf_counter()
         try:
-            value = self._executor._operation(operation_record, materialized_inputs)
+            value = self._executor._operation(node, inputs)
+            if _value_type(value) != spec.output:
+                raise GeoError(
+                    "OUTPUT_TYPE",
+                    "GIS operation returned an unexpected data type",
+                    operation=operation_name,
+                    expected=spec.output,
+                    actual=_value_type(value),
+                )
             if isinstance(value, RasterValue) and value.data.size > self._executor.max_cells:
                 raise GeoError(
                     "CELL_LIMIT",
@@ -167,35 +297,66 @@ class EagerGeoProgram(GeoProgram):
                 )
         except GeoError as exc:
             exc.details.setdefault("operation_id", operation_id)
-            exc.details.setdefault("operator", operation.id)
+            exc.details.setdefault("operator", spec.id)
             raise
         except Exception as exc:
             raise GeoError(
                 "EXECUTION",
-                "GIS operation failed during eager execution",
+                "GIS operation failed during immediate execution",
                 operation_id=operation_id,
-                operator=operation.id,
+                operator=spec.id,
                 reason=str(exc),
             ) from exc
 
-        # The handle stores only a type tag and a materialized value. No graph
-        # node, dependency edge, or deferred expression is retained.
-        self._types[operation_id] = operation.output
-        self._values[operation_id] = value
         self._trace.append(
             {
                 "operation_id": operation_id,
-                "operator": operation.id,
+                "operation": operation_name,
                 "elapsed_s": time.perf_counter() - started,
             }
         )
-        return _OUTPUT_EXPRESSION[operation.output](self, operation_id)
+        return value
 
-    def compile(self, result):
-        raise GeoError(
-            "EAGER_MODE",
-            "EagerGeoProgram executes operations immediately and does not construct a graph",
-        )
+    def normalized_difference(
+        self, image: RasterValue, positive_band: str, negative_band: str, name: str = "index"
+    ):
+        """Calculate (positive-negative)/(positive+negative) as immediate function calls."""
+        select = self._functions["select_bands"]
+        subtract = self._functions["subtract_rasters"]
+        add = self._functions["add_rasters"]
+        divide = self._functions["divide_rasters"]
+        rename = self._functions["rename_bands"]
+        positive = select(image, names=[positive_band])
+        negative = select(image, names=[negative_band])
+        numerator = subtract(positive, negative)
+        denominator = add(positive, negative)
+        return rename(divide(numerator, denominator), names=[name])
+
+    @staticmethod
+    def outputs(names, values):
+        if (
+            not names
+            or len(names) != len(values)
+            or len(set(names)) != len(names)
+            or any(not isinstance(name, str) or not name.strip() for name in names)
+        ):
+            raise GeoError("OUTPUT", "Provide matching unique nonempty output names and values")
+        if any(_value_type(value) is None for value in values):
+            raise GeoError("OUTPUT_TYPE", "Every output must be a Raster, Vector or Table value")
+        return dict(zip(names, values))
+
+    @staticmethod
+    def output_suffix(result):
+        if isinstance(result, dict):
+            return ".json"
+        suffix = _OUTPUT_SUFFIX.get(_value_type(result))
+        if suffix is None:
+            raise GeoError(
+                "OUTPUT_TYPE",
+                "Unsupported result object",
+                actual_type=type(result).__name__,
+            )
+        return suffix
 
     @staticmethod
     def _write_artifact(value: Any, path: Path) -> dict[str, Any]:
@@ -237,7 +398,7 @@ class EagerGeoProgram(GeoProgram):
         else:
             raise GeoError(
                 "OUTPUT_TYPE",
-                "Unsupported eager execution output",
+                "Unsupported output value",
                 actual_type=type(value).__name__,
             )
 
@@ -248,33 +409,22 @@ class EagerGeoProgram(GeoProgram):
             "metadata": metadata,
         }
 
-    def execute(self, result: Expression | dict[str, Expression], output_path: str | Path):
-        """Write an already-computed result to the benchmark's standard output target.
-
-        A single expression is written directly to output_path. A named output
-        dictionary is written as numbered artifacts plus a JSON manifest at
-        output_path.
-        """
-        named_outputs = isinstance(result, dict)
-        outputs = result if named_outputs else {"result": result}
-        if not outputs:
-            raise GeoError("OUTPUT", "At least one output is required")
-        for name, expression in outputs.items():
-            if not isinstance(name, str) or not name.strip():
-                raise GeoError("OUTPUT", "Output names must be nonempty strings")
-            if not isinstance(expression, Expression) or expression.program is not self:
-                raise GeoError(
-                    "GRAPH_OWNERSHIP",
-                    "Every output must belong to this EagerGeoProgram",
-                    output=name,
-                )
-
+    def write_result(self, result, output_path: str | Path):
+        """Serialize one materialized result or a named output dictionary."""
         target = Path(output_path).resolve()
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists():
             raise GeoError("OUTPUT_EXISTS", "Output target already exists", path=str(target))
 
-        report_outputs: dict[str, dict[str, Any]] = {}
+        named_outputs = isinstance(result, dict)
+        outputs = result if named_outputs else {"result": result}
+        if not outputs:
+            raise GeoError("OUTPUT", "At least one output is required")
+        for name, value in outputs.items():
+            if not isinstance(name, str) or not name.strip() or _value_type(value) is None:
+                raise GeoError("OUTPUT", "Output names and materialized values must be valid")
+
+        report_outputs = {}
         if named_outputs:
             if target.suffix.lower() != ".json":
                 raise GeoError(
@@ -282,16 +432,15 @@ class EagerGeoProgram(GeoProgram):
                     "Named outputs require a JSON manifest target",
                     path=str(target),
                 )
-            manifest: dict[str, str] = {}
-            for index, (name, expression) in enumerate(outputs.items()):
-                value = self._values[expression.node_id]
-                suffix = _OUTPUT_SUFFIX.get(expression.type)
-                if suffix is None:
-                    raise GeoError("OUTPUT_TYPE", "Unsupported named output type", output=name)
+            manifest = {}
+            for index, (name, value) in enumerate(outputs.items()):
+                suffix = _OUTPUT_SUFFIX[_value_type(value)]
                 artifact = target.parent / f"artifact_{index:02d}{suffix}"
                 if artifact.exists():
                     raise GeoError(
-                        "OUTPUT_EXISTS", "Named output artifact already exists", path=str(artifact)
+                        "OUTPUT_EXISTS",
+                        "Named output artifact already exists",
+                        path=str(artifact),
                     )
                 report_outputs[name] = self._write_artifact(value, artifact)
                 manifest[name] = artifact.name
@@ -300,24 +449,22 @@ class EagerGeoProgram(GeoProgram):
                 encoding="utf-8",
             )
         else:
-            name, expression = next(iter(outputs.items()))
-            expected_suffix = _OUTPUT_SUFFIX.get(expression.type)
-            if expected_suffix is None or target.suffix.lower() != expected_suffix:
+            name, value = next(iter(outputs.items()))
+            expected_suffix = _OUTPUT_SUFFIX[_value_type(value)]
+            if target.suffix.lower() != expected_suffix:
                 raise GeoError(
                     "OUTPUT_TYPE",
                     "Output path suffix does not match the result data type",
                     expected_suffix=expected_suffix,
                     actual_suffix=target.suffix.lower(),
                 )
-            report_outputs[name] = self._write_artifact(
-                self._values[expression.node_id], target
-            )
+            report_outputs[name] = self._write_artifact(value, target)
 
         return {
-            "execution_mode": "eager",
+            "execution_mode": "functional_python",
             "catalog_sha256": self.catalog.snapshot(),
             "outputs": report_outputs,
             "trace": list(self._trace),
-            "validation_scope": "operation_input_and_parameter_contracts",
+            "validation_scope": "per_operation_input_and_parameter_contracts",
             "elapsed_s": time.perf_counter() - self._started,
         }
