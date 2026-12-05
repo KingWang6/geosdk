@@ -5,7 +5,7 @@ import sys
 
 
 def add_parser(commands):
-    experiment = commands.add_parser("experiment", help="Run paired Python and GeoSDK experiments")
+    experiment = commands.add_parser("experiment", help="Run direct Python, eager Python SDK, and declarative GeoSDK experiments")
     phases = experiment.add_subparsers(dest="experiment_command", required=True)
     prepare = phases.add_parser(
         "prepare", help="Freeze public task inputs and private reference outputs"
@@ -36,7 +36,7 @@ def add_parser(commands):
     plan.add_argument("--backend", choices=["local", "docker"], default="local")
     plan.add_argument("--python", default=sys.executable)
     plan.add_argument("--order-seed", type=int, default=20261105)
-    plan.add_argument("--arms", choices=["python", "sdk"], nargs="+", default=["python", "sdk"])
+    plan.add_argument("--arms", choices=["python", "eager", "sdk"], nargs="+", default=["python", "sdk"])
     for name in ("run", "summarize"):
         phase = phases.add_parser(name)
         phase.add_argument("--plan", required=True)
