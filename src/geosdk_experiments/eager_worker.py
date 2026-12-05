@@ -1,5 +1,6 @@
-"""Trusted worker for the eager high-level Python baseline."""
+"""Trusted worker for the function-oriented immediate-execution Python baseline."""
 
+import json
 import runpy
 import sys
 from pathlib import Path
@@ -12,26 +13,22 @@ def main():
     sys.path.insert(0, str(sdk))
 
     from geosdk.catalog import Catalog
-    from geosdk.eager import EagerGeoProgram
+    from geosdk.eager import FunctionalGIS
 
     catalog = Catalog.from_file(request / "catalog.json")
-    geo = EagerGeoProgram(catalog)
-    namespace = runpy.run_path(str(request / "program.py"), init_globals={"geo": geo})
+    gis = FunctionalGIS(catalog)
+    namespace = runpy.run_path(
+        str(request / "program.py"),
+        init_globals=gis.namespace(),
+    )
     if "result" not in namespace:
-        raise RuntimeError("The eager Python program must assign its final result to 'result'.")
+        raise RuntimeError("The functional Python program must assign its final object to 'result'.")
 
-    suffix_by_type = {"Raster": ".tif", "Vector": ".gpkg", "Table": ".json"}
     result = namespace["result"]
-    if isinstance(result, dict):
-        suffix = ".json"
-    else:
-        suffix = suffix_by_type.get(result.type)
-        if suffix is None:
-            raise RuntimeError("Unsupported eager output type.")
-
-    report = geo.execute(result, output / ("result" + suffix))
+    target = output / ("result" + gis.output_suffix(result))
+    report = gis.write_result(result, target)
     print(
-        __import__("json").dumps(
+        json.dumps(
             {
                 "execution_mode": report["execution_mode"],
                 "execution_elapsed_s": report["elapsed_s"],
