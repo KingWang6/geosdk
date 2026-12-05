@@ -140,7 +140,7 @@ def messages_for(bundle_root, task, arm, execution_backend="local"):
             "result = zonal_statistics(ndvi, zones, band='NDVI', "
             "statistics=['count', 'mean']). Use ordinary Python variables, "
             "functions, loops and conditionals where helpful. Do not use chained object methods, "
-            "any GeoSDK expression API, imports, arbitrary file access or network. "
+            "any declarative GeoSDK API, imports, arbitrary file access or network. "
             "For multiple outputs use outputs(names, values). Assign the final data object or "
             "named output dictionary to result. The trusted worker writes the result to the "
             "standard output target. Available functions and operation semantics:\n"
