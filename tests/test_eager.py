@@ -4,7 +4,8 @@ import pytest
 
 from geosdk.catalog import Catalog
 from geosdk.demo import create_demo
-from geosdk.eager import FunctionalGIS, functional_api_description
+from geosdk.eager import FunctionalGIS
+from geosdk.functional_spec import functional_api_description
 from geosdk.runtime import Executor
 from geosdk.sdk import GeoProgram
 from geosdk.values import RasterValue
