@@ -257,18 +257,16 @@ class FunctionalGIS:
                 ),
             ) from exc
 
-        if operation_name in {
-            "raster.add",
-            "raster.subtract",
-            "raster.multiply",
-            "raster.divide",
-            "raster.compare",
-        }:
-            if ("other" in inputs) == (normalized.get("scalar") is not None):
+        if operation_name in {"raster.load", "vector.load"}:
+            resource = self.catalog.get(normalized["resource_id"])
+            expected_type = "Raster" if operation_name == "raster.load" else "Vector"
+            if resource.type != expected_type:
                 raise GeoError(
-                    "PARAMETER",
-                    "Provide exactly one other raster or scalar",
-                    operation=operation_name,
+                    "RESOURCE_TYPE",
+                    "Registered resource has the wrong data type",
+                    resource_id=resource.id,
+                    expected=expected_type,
+                    actual=resource.type,
                 )
 
         if self._operation_count >= self._max_operations:
@@ -284,14 +282,6 @@ class FunctionalGIS:
         started = time.perf_counter()
         try:
             value = self._executor._operation(node, inputs)
-            if _value_type(value) != spec.output:
-                raise GeoError(
-                    "OUTPUT_TYPE",
-                    "GIS operation returned an unexpected data type",
-                    operation=operation_name,
-                    expected=spec.output,
-                    actual=_value_type(value),
-                )
             if isinstance(value, RasterValue) and value.data.size > self._executor.max_cells:
                 raise GeoError(
                     "CELL_LIMIT",
