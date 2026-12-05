@@ -125,7 +125,7 @@ def messages_for(bundle_root, task, arm, execution_backend="local"):
             "implicit_network_retries": 0,
         },
     }
-    # Identical task, input metadata/paths, semantics and output target for both arms.
+    # Shared task, resource metadata, operation semantics and output target across all arms.
     shared = "Shared task context:\n" + json.dumps(common, ensure_ascii=False, sort_keys=True)
     if arm == "eager":
         instruction = (
