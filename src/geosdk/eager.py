@@ -51,8 +51,8 @@ class FunctionalGIS:
         result = zonal_statistics(ndvi, zones, band="NDVI",
                                   statistics=["count", "mean"])
 
-    Functions are exposed through :meth:\`namespace\` and injected into the
-    generated program's global namespace by the trusted experiment worker.
+    Functions are exposed through namespace() and injected into the generated
+    program's global namespace by the trusted experiment worker.
     """
 
     def __init__(self, catalog, max_cells: int = 10_000_000, max_operations: int = 512):
