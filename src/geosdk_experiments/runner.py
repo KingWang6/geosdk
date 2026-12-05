@@ -136,7 +136,9 @@ def messages_for(bundle_root, task, arm, execution_backend="local"):
             "access arbitrary files, use network, or construct a graph. Load resources only by "
             "their registered IDs through geo.raster(id) and geo.vector(id). Assign the final "
             "expression or named output dictionary to result. The trusted worker writes result "
-            "to the standard output target; do not write output files yourself."
+            "to the standard output target; do not write output files yourself. "
+            "Available operation methods and signatures follow the shared GeoSDK language specification:\\n"
+            + json.dumps(language_description(), ensure_ascii=False)
         )
     elif arm == "sdk":
         instruction = (
