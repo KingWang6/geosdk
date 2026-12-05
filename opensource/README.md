@@ -9,6 +9,7 @@ restricted GeoSDK programs. Each model generates one program per task per path.
 | --- | --- |
 | `bundle/` | Local task package with prompts, inputs, output contracts, and independent scoring references |
 | [reference](reference) | Independent Python reference workflows |
+| [../src/geosdk_experiments](../src/geosdk_experiments) | Experiment planning and execution package |
 | [scripts](scripts) | Offline scoring and paired aggregation |
 | [protocol](protocol) | Model settings and scoring rules |
 
@@ -33,7 +34,7 @@ The example below runs DeepSeek on all 50 tasks.
 
 ```python
 import sys
-from geosdk.experiment import ExperimentConfig, create_plan, run_plan
+from geosdk_experiments.runner import ExperimentConfig, create_plan, run_plan
 
 config = ExperimentConfig(
     base_url="https://api.siliconflow.cn/v1",

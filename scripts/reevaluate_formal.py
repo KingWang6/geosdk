@@ -12,10 +12,10 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 
-from geosdk.benchmark_evaluation import compare_artifact, named_paths, output_suffix
 from geosdk.catalog import file_sha256
-from geosdk.experiment import load_plan
-from geosdk.experiment_bundle import empty_directory, inside, read_json, write_json
+from geosdk_experiments.benchmark_evaluation import compare_artifact, named_paths, output_suffix
+from geosdk_experiments.bundle import empty_directory, inside, read_json, write_json
+from geosdk_experiments.runner import load_plan
 
 
 def compare_corrected(actual, reference, contract):
@@ -73,9 +73,9 @@ def compare_corrected(actual, reference, contract):
     }
 
 
-def reevaluate(plan_path, policy_path, output):
+def reevaluate(plan_path, policy_path, output, *, bundle_path=None):
     root, policy_path = Path(plan_path).resolve(), Path(policy_path).resolve()
-    plan, document, _ = load_plan(root)
+    plan, document, _ = load_plan(root, require_current_source=False, bundle_path=bundle_path)
     policy = read_json(policy_path)
     if policy["id"] != "boundary_band_v1" or not policy["user_authorized"]:
         raise ValueError("Expected the recorded, user-authorized correction policy")
@@ -89,7 +89,7 @@ def reevaluate(plan_path, policy_path, output):
         raise ValueError("Wait for all planned episodes; no selective interim reevaluation")
     output = empty_directory(output)
     tasks = {t["id"]: t for t in document["tasks"]}
-    bundle = Path(plan["bundle"])
+    bundle = Path(bundle_path if bundle_path is not None else plan["bundle"])
     rows, details, raw_hashes = [], [], {}
     for file in files:
         record = read_json(file)
@@ -183,10 +183,11 @@ def reevaluate(plan_path, policy_path, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", required=True)
+    parser.add_argument("--bundle", help="Relocated copy of the original frozen task bundle")
     parser.add_argument("--policy", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
-    result = reevaluate(args.plan, args.policy, args.output)
+    result = reevaluate(args.plan, args.policy, args.output, bundle_path=args.bundle)
     print(
         {
             "episodes": result["episodes"],

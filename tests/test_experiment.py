@@ -9,9 +9,17 @@ from shapely.geometry import box
 
 from geosdk import GeoError
 from geosdk.catalog import file_sha256
-from geosdk.experiment import ExperimentConfig, create_plan, load_plan, request_source, run_plan, summarize
-from geosdk.experiment_bundle import prepare_bundle, read_json, verify_bundle, write_json
-from geosdk.experiment_execution import DockerExecutor
+from geosdk_experiments.bundle import prepare_bundle, read_json, verify_bundle, write_json
+from geosdk_experiments.execution import DockerExecutor, LocalExecutor
+from geosdk_experiments.runner import (
+    ExperimentConfig,
+    create_plan,
+    load_plan,
+    request_source,
+    run_episode,
+    run_plan,
+    summarize,
+)
 
 
 @pytest.fixture
@@ -134,6 +142,8 @@ def test_plan_is_keyless_and_two_arms_share_public_context(bundle, tmp_path, mon
     assert result["planned_episodes"] == result["max_model_requests"] == 8
     assert result["real_model_calls"] == 0
     plan, _, _ = load_plan(folder)
+    assert "geosdk/runtime.py" in plan["host_source_files"]
+    assert "geosdk_experiments/worker.py" in plan["host_source_files"]
     contexts = {item["id"]: read_json(folder / item["context"]) for item in plan["episodes"]}
     for task in ("R01", "R03", "R07", "R12"):
         a, b = contexts[f"{task}-python-r01"], contexts[f"{task}-sdk-r01"]
@@ -154,6 +164,20 @@ def test_plan_is_keyless_and_two_arms_share_public_context(bundle, tmp_path, mon
     summary = summarize(folder)
     assert summary["model_requests"] == 0
     assert summary["arms"]["python"]["correct_rate_completed_non_infrastructure"] is None
+
+
+def test_sdk_worker_runs_from_frozen_core_and_experiment_packages(bundle, tmp_path):
+    folder = tmp_path / "worker-plan"
+    create_plan(bundle, folder, ExperimentConfig(arms=["sdk"]))
+    plan, document, config = load_plan(folder)
+    item = next(item for item in plan["episodes"] if item["task_id"] == "R01")
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda request: response('result = geo.raster("demo:image")'))
+    ) as client:
+        report = run_episode(
+            folder, plan, document, config, item, client, "fixture-key", LocalExecutor()
+        )
+    assert report["correct"], report["final_attempt"]
 
 
 def test_bundle_rejects_unregistered_or_modified_inputs(bundle):
@@ -378,12 +402,12 @@ def test_timeout_only_removes_its_own_named_container(tmp_path, monkeypatch):
         def kill(self):
             self.killed = True
 
-    monkeypatch.setattr("geosdk.experiment_execution.subprocess.Popen", Process)
+    monkeypatch.setattr("geosdk_experiments.execution.subprocess.Popen", Process)
     monkeypatch.setattr(
-        "geosdk.experiment_execution.subprocess.run", lambda args, **kw: removed.append(args)
+        "geosdk_experiments.execution.subprocess.run", lambda args, **kw: removed.append(args)
     )
     monkeypatch.setattr(
-        "geosdk.experiment_execution.uuid.uuid4", lambda: SimpleNamespace(hex="only-this-test")
+        "geosdk_experiments.execution.uuid.uuid4", lambda: SimpleNamespace(hex="only-this-test")
     )
     result = executor.execute(
         "python", request, tmp_path / "inputs", request.parent / "outputs", tmp_path / "controller"
@@ -393,7 +417,7 @@ def test_timeout_only_removes_its_own_named_container(tmp_path, monkeypatch):
 
 
 def test_local_python_uses_working_copy_and_omits_model_key(tmp_path, monkeypatch):
-    from geosdk.experiment_execution import LocalExecutor
+    from geosdk_experiments.execution import LocalExecutor
 
     request = tmp_path / "attempt" / "request"
     request.mkdir(parents=True)
@@ -431,7 +455,7 @@ def test_local_is_default_and_paths_are_relative(bundle, tmp_path):
 
 
 def test_reference_output_name_must_match_public_contract(catalog):
-    from geosdk.experiment_evaluation import verify_reference_contract
+    from geosdk_experiments.pilot_evaluation import verify_reference_contract
 
     with pytest.raises(GeoError, match="public structure"):
         verify_reference_contract(
@@ -486,7 +510,11 @@ def test_online_thinking_budget_is_recorded_and_sent(tmp_path):
         seen.update(json.loads(request.content))
         return httpx.Response(
             200,
-            json={"choices": [{"message": {"content": "result = geo.raster('x')"}, "finish_reason": "stop"}]},
+            json={
+                "choices": [
+                    {"message": {"content": "result = geo.raster('x')"}, "finish_reason": "stop"}
+                ]
+            },
         )
 
     config = ExperimentConfig(

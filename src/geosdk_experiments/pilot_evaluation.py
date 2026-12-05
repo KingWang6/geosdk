@@ -5,7 +5,7 @@ import numpy as np
 import pyogrio
 import rasterio
 
-from .errors import GeoError
+from geosdk.errors import GeoError
 
 NUMERIC_ATOL = 1e-8
 NUMERIC_RTOL = 1e-9

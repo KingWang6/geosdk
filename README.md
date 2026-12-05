@@ -28,6 +28,7 @@ Pop-Location
 | 目录 | 内容 |
 | --- | --- |
 | [src/geosdk](src/geosdk) | SDK、编译器、执行器和 API |
+| [src/geosdk_experiments](src/geosdk_experiments) | 实验题包、运行计划、执行与离线评分 |
 | [frontend](frontend) | GeoSDK Studio 前端 |
 | [opensource](opensource/README.md) | 50 题实验的任务索引、独立参考实现、评分规则和复现方法 |
 | [实验汇总](outputs/experiment50-records/summary.json) | 三模型逐路径正确数及失败阶段统计 |

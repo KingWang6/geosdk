@@ -18,7 +18,7 @@ def main():
     catalog = Catalog.from_file(request / "catalog.json")
     graph = Graph.model_validate_json((request / "graph.json").read_text(encoding="utf-8"))
     report = Executor(catalog).execute(graph, output / "sdk-results")
-    from geosdk.benchmark_evaluation import output_suffix
+    from geosdk_experiments.benchmark_evaluation import output_suffix
 
     if set(report["outputs"]) == {"result"}:
         value = report["outputs"]["result"]

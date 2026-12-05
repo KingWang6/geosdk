@@ -17,10 +17,17 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import Field, model_validator
 
+import geosdk
+from geosdk.catalog import Catalog, file_sha256
+from geosdk.errors import GeoError
+from geosdk.language import compile_source, language_description
+from geosdk.llm import extract_program
+from geosdk.models import Contract
+from geosdk.registry import capabilities
+from geosdk.validation import validate_graph
+
 from .benchmark_evaluation import compare_artifact, delivery_files, output_suffix
-from .catalog import Catalog, file_sha256
-from .errors import GeoError
-from .experiment_bundle import (
+from .bundle import (
     digest_json,
     empty_directory,
     inside,
@@ -28,12 +35,20 @@ from .experiment_bundle import (
     verify_bundle,
     write_json,
 )
-from .experiment_execution import DockerExecutor, LocalExecutor
-from .language import compile_source, language_description
-from .llm import extract_program
-from .models import Contract
-from .registry import capabilities
-from .validation import validate_graph
+from .execution import DockerExecutor, LocalExecutor
+
+PLAN_SCHEMA = "geosdk.experiment-plan/2"
+LEGACY_PLAN_SCHEMA = "geosdk.experiment-plan/1"
+
+
+def _source_files():
+    packages = (Path(geosdk.__file__).parent, Path(__file__).parent)
+    return {
+        f"{package.name}/{path.name}": path
+        for package in packages
+        for path in sorted(package.iterdir())
+        if path.is_file() and path.suffix in {".py", ".json"}
+    }
 
 
 class ExperimentConfig(Contract):
@@ -146,10 +161,11 @@ def create_plan(bundle, output, config):
     root = empty_directory(root)
     controller = root / "controller"
     sdk = controller / "sdk"
-    (sdk / "geosdk").mkdir(parents=True)
-    package = Path(__file__).parent
-    for path in package.glob("*.py"):
-        shutil.copyfile(path, sdk / "geosdk" / path.name)
+    sources = _source_files()
+    for relative, path in sources.items():
+        target = sdk / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
     distribution = sdk / "geosdk_research-0.1.0.dist-info"
     distribution.mkdir()
     (distribution / "METADATA").write_text(
@@ -158,7 +174,7 @@ def create_plan(bundle, output, config):
         + "\n",
         encoding="utf-8",
     )
-    shutil.copyfile(package / "experiment_worker.py", controller / "sdk_worker.py")
+    shutil.copyfile(Path(__file__).with_name("worker.py"), controller / "sdk_worker.py")
     episodes = []
     rng = random.Random(config.order_seed)
     for repeat in range(1, config.repetitions + 1):
@@ -184,7 +200,7 @@ def create_plan(bundle, output, config):
                     }
                 )
     plan = {
-        "schema": "geosdk.experiment-plan/1",
+        "schema": PLAN_SCHEMA,
         "scope": document.get("scope", "model experiment preparation; formal protocol not frozen"),
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "bundle": str(bundle),
@@ -198,7 +214,7 @@ def create_plan(bundle, output, config):
             for p in sorted(controller.rglob("*"))
             if p.is_file()
         },
-        "host_source_files": {p.name: file_sha256(p) for p in sorted(package.glob("*.py"))},
+        "host_source_files": {name: file_sha256(path) for name, path in sources.items()},
         "policy": {
             "temperature": 0,
             "repair_on": [
@@ -224,10 +240,12 @@ def create_plan(bundle, output, config):
     }
 
 
-def load_plan(root):
+def load_plan(root, *, require_current_source=True, bundle_path=None):
+    """Validate a frozen plan, using a relocated bundle only for offline reads."""
     root = Path(root).resolve()
     plan = read_json(root / "plan.json")
-    if plan.get("schema") != "geosdk.experiment-plan/1" or "host_source_files" not in plan:
+    schema = plan.get("schema")
+    if schema not in {LEGACY_PLAN_SCHEMA, PLAN_SCHEMA} or "host_source_files" not in plan:
         raise GeoError(
             "EXPERIMENT_PLAN_VERSION", "Unsupported/early development plan; create a new plan"
         )
@@ -235,7 +253,9 @@ def load_plan(root):
         raise GeoError(
             "EXPERIMENT_PLAN_CHANGED", "Plan changed after preparation; create a new plan"
         )
-    bundle = Path(plan["bundle"])
+    if bundle_path is not None and require_current_source:
+        raise GeoError("EXPERIMENT_PATH", "Bundle relocation is supported for offline reads only")
+    bundle = Path(bundle_path if bundle_path is not None else plan["bundle"])
     if file_sha256(bundle / "bundle.json") != plan["bundle_sha256"]:
         raise GeoError("EXPERIMENT_INPUT_CHANGED", "Bundle manifest changed")
     document = verify_bundle(bundle)
@@ -245,9 +265,12 @@ def load_plan(root):
     for path, digest in plan["controller_files"].items():
         if file_sha256(inside(root, path)) != digest:
             raise GeoError("EXPERIMENT_PLAN_CHANGED", "Frozen executor code changed", file=path)
-    current = {p.name: file_sha256(p) for p in sorted(Path(__file__).parent.glob("*.py"))}
-    if current != plan["host_source_files"]:
-        raise GeoError("EXPERIMENT_PLAN_CHANGED", "Host implementation changed; create a new plan")
+    if require_current_source:
+        current = {name: file_sha256(path) for name, path in _source_files().items()}
+        if schema != PLAN_SCHEMA or current != plan["host_source_files"]:
+            raise GeoError(
+                "EXPERIMENT_PLAN_CHANGED", "Host implementation changed; create a new plan"
+            )
     return plan, document, ExperimentConfig.model_validate(plan["config"])
 
 
@@ -401,7 +424,7 @@ def run_episode(root, plan, document, config, item, client, key, executor):
                 record["infrastructure_error"] = True
         # Scores are private and never used to decide whether another model call is allowed.
         if error is None:
-            from .experiment_evaluation import compare
+            from .pilot_evaluation import compare
 
             suffix = output_suffix(task["output_type"])
             artifact = attempt / "outputs" / ("result" + suffix)

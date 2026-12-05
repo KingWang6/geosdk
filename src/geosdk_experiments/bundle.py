@@ -5,11 +5,11 @@ import json
 import shutil
 from pathlib import Path
 
-from .catalog import Catalog, file_sha256
-from .errors import GeoError
-from .language import language_description
-from .models import CatalogDocument
-from .registry import capabilities
+from geosdk.catalog import Catalog, file_sha256
+from geosdk.errors import GeoError
+from geosdk.language import language_description
+from geosdk.models import CatalogDocument
+from geosdk.registry import capabilities
 
 PILOT_TASKS = ("R01", "R03", "R07", "R12")
 
@@ -107,7 +107,7 @@ def prepare_bundle(pilot, output, output_contracts=None):
             )
         target = root / "private" / (task_id + reference.suffix)
         shutil.copyfile(reference, target)
-        from .experiment_evaluation import verify_reference_contract
+        from .pilot_evaluation import verify_reference_contract
 
         verify_reference_contract(target, contract)
         tasks.append(

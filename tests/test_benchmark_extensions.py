@@ -7,13 +7,13 @@ import pytest
 from affine import Affine
 from shapely.geometry import LineString, Point, box
 
-from geosdk.benchmark_evaluation import compare_artifact, delivery_files, named_paths
 from geosdk.errors import GeoError
 from geosdk.extended_operations import execute_extended
 from geosdk.language import compile_source
 from geosdk.registry import operation_for_name
 from geosdk.validation import validate_graph
 from geosdk.values import RasterValue
+from geosdk_experiments.benchmark_evaluation import compare_artifact, delivery_files, named_paths
 
 
 def image(data):

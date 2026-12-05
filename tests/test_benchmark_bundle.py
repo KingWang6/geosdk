@@ -3,11 +3,11 @@ import shutil
 
 import pytest
 
-from geosdk.benchmark_bundle import prepare_candidate_bundle
 from geosdk.catalog import file_sha256
 from geosdk.errors import GeoError
-from geosdk.experiment import ExperimentConfig, create_plan
-from geosdk.experiment_bundle import read_json, verify_bundle, write_json
+from geosdk_experiments.benchmark_bundle import prepare_candidate_bundle
+from geosdk_experiments.bundle import read_json, verify_bundle, write_json
+from geosdk_experiments.runner import ExperimentConfig, create_plan
 
 
 def author_package(catalog, tmp_path):

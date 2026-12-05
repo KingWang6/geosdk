@@ -12,19 +12,19 @@ import geopandas as gpd
 import numpy as np
 
 from geosdk.catalog import Catalog, file_sha256
-from geosdk.experiment_evaluation import (
+from geosdk.language import compile_source
+from geosdk.models import CatalogDocument, RasterMetadata, Resource, VectorMetadata
+from geosdk.runtime import Executor, describe_raster, describe_vector
+from geosdk.validation import validate_graph
+from geosdk_experiments.pilot_evaluation import (
     GEOMETRY_AREA_ATOL,
     GEOMETRY_DISTANCE_ATOL,
     NUMERIC_ATOL,
     NUMERIC_RTOL,
 )
-from geosdk.experiment_evaluation import (
+from geosdk_experiments.pilot_evaluation import (
     compare as compare,
 )
-from geosdk.language import compile_source
-from geosdk.models import CatalogDocument, RasterMetadata, Resource, VectorMetadata
-from geosdk.runtime import Executor, describe_raster, describe_vector
-from geosdk.validation import validate_graph
 
 if __package__:
     from .raster_pilot_programs import PROGRAMS

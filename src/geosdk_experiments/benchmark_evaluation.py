@@ -9,7 +9,7 @@ import pandas as pd
 import pyogrio
 import rasterio
 
-from .errors import GeoError
+from geosdk.errors import GeoError
 
 
 def named_paths(path, contract):

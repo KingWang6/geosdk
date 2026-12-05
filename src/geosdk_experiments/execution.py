@@ -9,7 +9,7 @@ import time
 import uuid
 from pathlib import Path
 
-from .errors import GeoError
+from geosdk.errors import GeoError
 
 
 class LocalExecutor:
