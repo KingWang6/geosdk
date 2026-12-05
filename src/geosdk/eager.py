@@ -29,6 +29,7 @@ from .values import RasterValue
 
 _OUTPUT_SUFFIX = {"Raster": ".tif", "Vector": ".gpkg", "Table": ".json"}
 
+
 def _value_type(value):
     if isinstance(value, RasterValue):
         return "Raster"
@@ -72,7 +73,7 @@ class FunctionalGIS:
         self._functions["outputs"] = self.outputs
 
     def _make_function(self, operation_name, spec):
-        function_name = function_name(operation_name)
+        public_name = function_name(operation_name)
         signature = function_signature(spec, operation_name)
         input_names = list(spec.inputs)
         parameter_names = list(spec.params.model_fields)
@@ -89,8 +90,8 @@ class FunctionalGIS:
             params = {name: arguments[name] for name in parameter_names}
             return self._apply(operation_name, inputs, params)
 
-        operation_function.__name__ = function_name
-        operation_function.__qualname__ = function_name
+        operation_function.__name__ = public_name
+        operation_function.__qualname__ = public_name
         operation_function.__signature__ = signature
         operation_function.__doc__ = (
             f"{spec.summary}\n"
