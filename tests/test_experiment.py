@@ -172,7 +172,7 @@ def test_sdk_worker_runs_from_frozen_core_and_experiment_packages(bundle, tmp_pa
     plan, document, config = load_plan(folder)
     item = next(item for item in plan["episodes"] if item["task_id"] == "R01")
     with httpx.Client(
-        transport=httpx.MockTransport(lambda request: response('result = geo.raster("demo:image")'))
+        transport=httpx.MockTransport(lambda request: response('result = read_raster("demo:image")'))
     ) as client:
         report = run_episode(
             folder, plan, document, config, item, client, "fixture-key", LocalExecutor()
@@ -564,8 +564,10 @@ def test_eager_and_sdk_receive_same_task_and_resource_context(bundle, tmp_path):
     eager_shared = eager[0]["content"].split("Shared task context:\n")[1]
     sdk_shared = sdk[0]["content"].split("Shared task context:\n")[1]
     assert eager_shared == sdk_shared
-    assert "EagerGeoProgram" in eager[0]["content"]
-    assert "immediately" in eager[0]["content"]
+    assert "read_raster(resource_id)" in eager[0]["content"]
+    assert "select_bands" in eager[0]["content"]
+    assert "ordinary function calls" in eager[0]["content"]
+    assert "geo.raster" not in eager[0]["content"]
     assert "lazy graph" in sdk[0]["content"]
 
 
